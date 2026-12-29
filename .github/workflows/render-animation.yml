@@ -1,0 +1,157 @@
+name: Render 15-Min Animation (5 Parallel Parts)
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'frames/**'
+      - '.github/workflows/render-animation.yml'
+  workflow_dispatch:
+    inputs:
+      frames_zip_url:
+        description: 'Direct download URL to frames ZIP (leave empty to use repo path)'
+        required: false
+        default: ''
+      frames_repo_path:
+        description: 'Repo path containing frames (used if frames_zip_url is empty)'
+        required: false
+        default: 'frames'
+      frame_pattern:
+        description: 'Frame filename pattern'
+        required: false
+        default: 'frame_%05d.png'
+      fps:
+        description: 'Output framerate'
+        required: false
+        default: '60'
+      part_seconds:
+        description: 'Duration per part in seconds (180 = 3 minutes)'
+        required: false
+        default: '180'
+      audio_url:
+        description: 'Optional direct URL to audio track (MP3/WAV) to mux into final video'
+        required: false
+        default: ''
+
+jobs:
+  render-part:
+    name: Render Part ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y ffmpeg unzip curl
+
+      - name: Prepare input frames
+        env:
+          FRAMES_ZIP_URL: ${{ github.event.inputs.frames_zip_url || '' }}
+          FRAMES_REPO_PATH: ${{ github.event.inputs.frames_repo_path || 'frames' }}
+        run: |
+          mkdir -p work_frames
+          if [ -n "$FRAMES_ZIP_URL" ]; then
+            echo "Downloading frames from $FRAMES_ZIP_URL ..."
+            curl -L --fail "$FRAMES_ZIP_URL" -o frames.zip
+            unzip -q frames.zip -d work_frames
+          else
+            echo "Using frames from repo path: $FRAMES_REPO_PATH"
+            cp -r "${FRAMES_REPO_PATH}/." work_frames/
+          fi
+
+      - name: Encode 3-minute part ${{ matrix.part }} (1080p 60fps libx264 CRF 18)
+        env:
+          PART: ${{ matrix.part }}
+          FPS: ${{ github.event.inputs.fps || '60' }}
+          PART_SECONDS: ${{ github.event.inputs.part_seconds || '180' }}
+          FRAME_PATTERN: ${{ github.event.inputs.frame_pattern || 'frame_%05d.png' }}
+        run: |
+          FRAMES_PER_PART=$((FPS * PART_SECONDS))
+          START_FRAME=$(((PART - 1) * FRAMES_PER_PART + 1))
+
+          echo "Part ${PART}: start_number=${START_FRAME}, frames=${FRAMES_PER_PART}, fps=${FPS}"
+
+          FRAMES_DIR=$(find work_frames -type f -name "*.png" | head -n 1 | xargs -r dirname)
+          if [ -z "$FRAMES_DIR" ]; then
+            echo "Error: No PNG frames found in work_frames"
+            exit 1
+          fi
+
+          ffmpeg -y \
+            -framerate "${FPS}" \
+            -start_number "${START_FRAME}" \
+            -i "${FRAMES_DIR}/${FRAME_PATTERN}" \
+            -frames:v "${FRAMES_PER_PART}" \
+            -vf "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,format=yuv420p" \
+            -r "${FPS}" \
+            -c:v libx264 \
+            -preset medium \
+            -crf 18 \
+            -pix_fmt yuv420p \
+            -movflags +faststart \
+            "part_${PART}.mp4"
+
+      - name: Upload Part ${{ matrix.part }} artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rendered-part-${{ matrix.part }}
+          path: part_${{ matrix.part }}.mp4
+          retention-days: 7
+
+  merge-final:
+    name: Merge 5 Parts into final_15min.mp4
+    needs: render-part
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y ffmpeg curl
+
+      - name: Download all 5 rendered parts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: rendered-part-*
+          path: parts
+          merge-multiple: true
+
+      - name: Concatenate parts into final_15min.mp4
+        env:
+          AUDIO_URL: ${{ github.event.inputs.audio_url || '' }}
+        run: |
+          ls -la parts
+          cat << 'EOF' > concat.txt
+          file 'parts/part_1.mp4'
+          file 'parts/part_2.mp4'
+          file 'parts/part_3.mp4'
+          file 'parts/part_4.mp4'
+          file 'parts/part_5.mp4'
+          EOF
+
+          if [ -n "$AUDIO_URL" ]; then
+            curl -L --fail "$AUDIO_URL" -o audio_track.mp3
+            ffmpeg -y -f concat -safe 0 -i concat.txt -i audio_track.mp3 \
+              -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart \
+              final_15min.mp4
+          else
+            ffmpeg -y -f concat -safe 0 -i concat.txt \
+              -c copy -movflags +faststart \
+              final_15min.mp4
+          fi
+
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,r_frame_rate,codec_name final_15min.mp4
+
+      - name: Upload final_15min.mp4 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-15min-video
+          path: final_15min.mp4
+          retention-days: 14
