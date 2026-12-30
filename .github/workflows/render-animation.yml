@@ -1,61 +1,23 @@
-name: Render Floating Number 482 (20 Parallel Runners + Music & SFX)
+name: Instant Merge Floating Number 482 v3 (Voice-Synced + Music & 36 SFX)
 
 on:
   push:
     branches: [ main ]
     paths:
-      - 'projects/num482_full/**'
       - '.github/workflows/render-animation.yml'
   workflow_dispatch:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
-  render-part:
-    name: Render Part ${{ matrix.part }} of 20
+  merge-final:
+    name: Mix Verified Audio & Merge 20 Synced Parts
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install FFmpeg & Canvas
-        run: |
-          sudo apt-get update -y
-          sudo apt-get install -y ffmpeg
-          npm install --no-audit --no-fund @napi-rs/canvas
-
-      - name: Render Part ${{ matrix.part }} of 20 (1080p 60fps)
-        env:
-          RENDER_FPS: '60'
-        run: |
-          mkdir -p projects/num482_full/out
-          node scripts/render_part_60fps.js projects/num482_full ${{ matrix.part }} 20 projects/num482_full/out/part_${{ matrix.part }}.mp4 60
-
-      - name: Upload Part ${{ matrix.part }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: rendered-part-${{ matrix.part }}
-          path: projects/num482_full/out/part_${{ matrix.part }}.mp4
-          retention-days: 3
-
-  merge-final:
-    name: Merge 20 Parts, Mix Audio & Publish Release
-    needs: render-part
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository (with LFS)
         uses: actions/checkout@v4
         with:
           lfs: true
@@ -66,26 +28,105 @@ jobs:
           sudo apt-get install -y ffmpeg python3-pip
           pip install --break-system-packages numpy soundfile scipy
 
-      - name: Download all 20 rendered parts
+      - name: Download already-rendered 20 synced parts from run 52691866356
         uses: actions/download-artifact@v4
         with:
           pattern: rendered-part-*
           path: parts
           merge-multiple: true
+          run-id: 52691866356
+          github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Recover Clean VO, Mix Music + 29 SFX & Merge 20 Parts
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Fix cues.json, Low-RAM mix.py & Merge Final MP4
         run: |
           mkdir -p projects/num482_full/out
-          if ffmpeg -y -v error -i projects/num482_full/vo.mp3 -ar 48000 -ac 1 projects/num482_full/vo.wav 2>/dev/null; then
-            echo "Loaded valid vo.mp3 from repo!"
-          else
-            echo "vo.mp3 invalid/LFS pointer — extracting clean 22:03 voiceover from release render-20261229-183519..."
-            gh release download render-20261229-183519 -p "*.mp4" -O prev_v1.mp4
-            ffmpeg -y -i prev_v1.mp4 -vn -ar 48000 -ac 1 projects/num482_full/vo.wav
-          fi
 
+          cat << 'EOF' > projects/num482_full/cues.json
+          {
+            "duration": 1323.0,
+            "voice": "vo.wav",
+            "sfx_level": 0.30,
+            "music_level": 0.20,
+            "music_fade_in": 5,
+            "music_fade_out": 5,
+            "music": [
+              { "start": 0.0, "end": 132.0, "bpm": 88, "chords": [[57,60,64],[53,57,60],[60,64,67],[55,59,62]], "pad": 0.45, "lead": "pluck", "arp": [[0,0,0.55],[1,1,0.45],[2,2,0.5],[3,1,0.4]], "bass": [[0,0,0.6],[2,0,0.45]] },
+              { "start": 132.0, "end": 449.0, "bpm": 96, "chords": [[50,53,57],[46,50,53],[55,58,62],[57,61,64]], "pad": 0.5, "lead": "pluck", "arp": [[0,0,0.55],[0.5,2,0.4],[1.5,1,0.45],[2.5,2,0.5],[3.5,1,0.4]], "bass": [[0,0,0.7],[2,0,0.6]], "drums": [[0,"k"],[1,"h"],[2,"s"],[3,"h"]] },
+              { "start": 449.0, "end": 788.0, "bpm": 92, "chords": [[52,55,59],[48,52,55],[57,60,64],[59,63,66]], "pad": 0.55, "lead": "piano", "arp": [[0,0,0.5],[1.5,1,0.45],[3,2,0.5]], "bass": [[0,0,0.75],[2.5,0,0.55]], "drums": [[0,"k"],[2,"s"],[3.5,"h"]] },
+              { "start": 788.0, "end": 1140.0, "bpm": 76, "chords": [[48,51,55],[44,48,51],[51,55,58],[46,50,53]], "pad": 0.6, "lead": "piano", "arp": [[0,0,0.6],[1,1,0.5],[2,2,0.55],[3,1,0.45]], "bass": [[0,0,0.55]] },
+              { "start": 1140.0, "end": 1265.0, "bpm": 104, "chords": [[50,53,57],[48,52,55],[46,50,53],[45,49,52]], "pad": 0.55, "lead": "pluck", "arp": [[0,0,0.55],[0.5,1,0.45],[1,2,0.5],[2,0,0.55],[3,2,0.5]], "bass": [[0,0,0.75],[1.5,0,0.6],[3,0,0.65]], "drums": [[0,"k"],[1,"h"],[2,"s"],[2.5,"k"],[3,"h"]] },
+              { "start": 1265.0, "end": 1323.0, "bpm": 78, "chords": [[53,57,60],[55,59,62],[57,60,64],[60,64,67]], "pad": 0.65, "lead": "piano", "arp": [[0,0,0.6],[1,1,0.55],[2,2,0.6],[3,1,0.5]], "bass": [[0,0,0.55]] }
+            ],
+            "sfx": [
+              { "t": 0.2, "fx": "alarm", "args": [1.4], "g": 0.7 },
+              { "t": 17.6, "fx": "shimmer", "g": 0.75 },
+              { "t": 42.8, "fx": "pop", "args": [1.0], "g": 0.55 },
+              { "t": 49.0, "fx": "pop", "args": [1.15], "g": 0.55 },
+              { "t": 57.5, "fx": "engine", "args": [2.2], "g": 0.5 },
+              { "t": 69.5, "fx": "shimmer", "g": 0.65 },
+              { "t": 135.2, "fx": "boom", "g": 0.95 },
+              { "t": 193.6, "fx": "gasp", "args": [0.5], "g": 0.75 },
+              { "t": 203.0, "fx": "pat", "g": 0.8 },
+              { "t": 204.2, "fx": "pat", "g": 0.8 },
+              { "t": 216.2, "fx": "shimmer", "g": 0.9 },
+              { "t": 302.5, "fx": "slam", "g": 0.8 },
+              { "t": 315.5, "fx": "whoosh", "args": [0.45], "g": 0.7 },
+              { "t": 329.0, "fx": "paper", "args": [0.5], "g": 0.75 },
+              { "t": 383.5, "fx": "whoosh", "args": [0.4], "g": 0.85 },
+              { "t": 401.2, "fx": "horn", "g": 0.95 },
+              { "t": 402.0, "fx": "whoosh", "args": [0.85], "g": 0.95 },
+              { "t": 445.7, "fx": "shimmer", "g": 0.85 },
+              { "t": 668.5, "fx": "buzz", "args": [2.4], "g": 0.7 },
+              { "t": 707.0, "fx": "whoosh", "args": [0.5], "g": 0.9 },
+              { "t": 714.1, "fx": "boom", "g": 1.0 },
+              { "t": 749.4, "fx": "shimmer", "g": 0.9 },
+              { "t": 789.0, "fx": "paper", "args": [0.45], "g": 0.7 },
+              { "t": 812.0, "fx": "paper", "args": [0.45], "g": 0.7 },
+              { "t": 833.0, "fx": "paper", "args": [0.45], "g": 0.7 },
+              { "t": 854.0, "fx": "paper", "args": [0.45], "g": 0.7 },
+              { "t": 984.2, "fx": "squeak", "g": 0.8 },
+              { "t": 1163.0, "fx": "slam", "g": 0.95 },
+              { "t": 1212.1, "fx": "tick", "g": 0.75 },
+              { "t": 1216.9, "fx": "tick", "g": 0.75 },
+              { "t": 1221.1, "fx": "tick", "g": 0.8 },
+              { "t": 1225.5, "fx": "tick", "g": 0.85 },
+              { "t": 1230.0, "fx": "horn", "g": 0.95 },
+              { "t": 1236.5, "fx": "boom", "g": 0.95 },
+              { "t": 1269.0, "fx": "shimmer", "g": 0.85 },
+              { "t": 1298.2, "fx": "shimmer", "g": 1.0 }
+            ]
+          }
+          EOF
+
+          python3 - << 'PY'
+          with open('scripts/mix.py') as f:
+              s = f.read()
+          s = s.replace("np.zeros((N+SR*3,2))", "np.zeros((N+SR*3,2),dtype=np.float32)")
+          s = s.replace("np.zeros((N+SR*4,2))", "np.zeros((N+SR*4,2),dtype=np.float32)")
+          s = s.replace("vo,_=sf.read(P+Q.get('voice','vo.wav'))", "vo,_=sf.read(P+Q.get('voice','vo.wav'),dtype='float32')")
+          s = s.replace("amb=np.stack([filt(nz(D+.01)[:N],'band',[110,700]) for _ in(0,1)],1)*Q.get('room',.0016)*8",
+                        "amb=np.stack([filt(nz(D+.01)[:N],'band',[110,700]).astype(np.float32) for _ in(0,1)],1)*np.float32(Q.get('room',.0016)*8)")
+          old_v = """def verb(x,sec=1.6,lp=4500):
+              n=int(sec*SR); o=np.zeros_like(x)
+              for c in(0,1): h=filt(R.standard_normal(n),'low',lp)*np.exp(-6.2*np.arange(n)/n); h/=np.sqrt((h**2).sum()); o[:,c]=signal.fftconvolve(x[:,c],h)[:len(x)]
+              return o
+          mus=(mus+verb(mus)*.35)[:N]; sfx=(sfx+verb(sfx,.9,6000)*.16)[:N]"""
+          new_v = """def add_verb(x,wet=.30):
+              for d_ms,g in((47,.42),(83,.31),(131,.22),(197,.14)):
+                  d=int(d_ms*SR/1000)
+                  x[d:,0]+=x[:-d,1]*(wet*g); x[d:,1]+=x[:-d,0]*(wet*g)
+              return x[:N]
+          del hbus, hduck, _l, _a
+          mus=add_verb(mus,.32); sfx=add_verb(sfx,.16)"""
+          if old_v in s:
+              s = s.replace(old_v, new_v)
+          s = s.replace("for n,x in(('mix',mx),('stem_sfx',sfx),('stem_music',mus)): sf.write(P+'out/'+n+'.wav',x,SR,subtype='PCM_16')",
+                        "sf.write(P+'out/mix.wav',mx,SR,subtype='PCM_16')")
+          with open('scripts/mix.py', 'w') as f:
+              f.write(s)
+          PY
+
+          ffmpeg -y -v error -i projects/num482_full/vo.mp3 -ar 48000 -ac 1 projects/num482_full/vo.wav
           python3 scripts/mix.py projects/num482_full --fade-in 5 --fade-out 5
 
           rm -f concat.txt
@@ -100,9 +141,9 @@ jobs:
 
           ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,r_frame_rate,codec_name Floating_Number_482_1080p_60fps.mp4
 
-      - name: Publish GitHub Release v2
+      - name: Publish GitHub Release v3
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: render-v2-${{ github.run_number }}
-          name: Floating Number 482 v2 (1080p 60fps + Music & SFX)
+          tag_name: render-v3-synced-${{ github.run_number }}
+          name: Floating Number 482 v3 (100% Voice-Synced + Music & 36 SFX)
           files: Floating_Number_482_1080p_60fps.mp4
