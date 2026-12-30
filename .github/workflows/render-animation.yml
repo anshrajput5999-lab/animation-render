@@ -1,4 +1,4 @@
-name: Render Floating Number 482 (1080p 60fps + Music & SFX)
+name: Render Floating Number 482 (10 Parallel Parts + Music & SFX)
 
 on:
   push:
@@ -13,12 +13,12 @@ permissions:
 
 jobs:
   render-part:
-    name: Render Part ${{ matrix.part }} of 5
+    name: Render Part ${{ matrix.part }} of 10
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
     steps:
       - name: Checkout repository
@@ -35,11 +35,12 @@ jobs:
           sudo apt-get install -y ffmpeg
           npm install --no-audit --no-fund @napi-rs/canvas
 
-      - name: Render Part ${{ matrix.part }} (1080p 60fps)
+      - name: Render Part ${{ matrix.part }} of 10 (1080p 60fps)
         env:
           RENDER_FPS: '60'
         run: |
-          node scripts/render_part_60fps.js projects/num482_full ${{ matrix.part }} 5
+          mkdir -p projects/num482_full/out
+          node scripts/render_part_60fps.js projects/num482_full ${{ matrix.part }} 10 projects/num482_full/out/part_${{ matrix.part }}.mp4 60
 
       - name: Upload Part ${{ matrix.part }}
         uses: actions/upload-artifact@v4
@@ -49,7 +50,7 @@ jobs:
           retention-days: 3
 
   merge-final:
-    name: Mix Audio & Publish Final 1080p 60fps MP4
+    name: Merge 10 Parts, Mix Audio & Publish Release
     needs: render-part
     runs-on: ubuntu-latest
 
@@ -63,14 +64,14 @@ jobs:
           sudo apt-get install -y ffmpeg python3-pip
           pip install --break-system-packages numpy soundfile scipy
 
-      - name: Download all 5 rendered parts
+      - name: Download all 10 rendered parts
         uses: actions/download-artifact@v4
         with:
           pattern: rendered-part-*
           path: parts
           merge-multiple: true
 
-      - name: Mix VO + Music + 29 SFX & Merge Final MP4
+      - name: Mix VO + Music + 29 SFX & Merge 10 Parts
         run: |
           mkdir -p projects/num482_full/out
           ffmpeg -y -i projects/num482_full/vo.mp3 -ar 48000 -ac 1 projects/num482_full/vo.wav
@@ -82,6 +83,11 @@ jobs:
           file 'parts/part_3.mp4'
           file 'parts/part_4.mp4'
           file 'parts/part_5.mp4'
+          file 'parts/part_6.mp4'
+          file 'parts/part_7.mp4'
+          file 'parts/part_8.mp4'
+          file 'parts/part_9.mp4'
+          file 'parts/part_10.mp4'
           EOF
 
           ffmpeg -y -f concat -safe 0 -i concat.txt -i projects/num482_full/out/mix.wav \
