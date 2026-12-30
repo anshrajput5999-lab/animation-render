@@ -1,20 +1,17 @@
-// Floating Number 482 - Upgraded Cinematic 22:03 Film (1323.00s)
-// Fast 2.5-4s dynamic shot cuts (Wide / Medium / Close-Up / OTS / Eye-Shot / Inserts) + full 3D Sristi AI sets!
+// Floating Number 482 — 100% Voice-to-Action Synced 22:03 Film (1323.00s)
+// Every scene, prop, pose, number reveal & physical action timed directly to vo_exact_timestamps.json!
 const Q = require('../../library/world5.js');
 const { W, H, INK, Camera, clamp, lerp, ease, ramp, kf, kick, noise, hash, layer, poly, seg, vgrad, rgba, glow, text } = Q;
 const { C, S, F, CAST } = Q;
 const { place, xform, toScreen, figure, blend, blink, walkFront, walkSide } = C;
 
 const DUR = 1323.00;
-const hand = (t, k = 1) => ({ sx: noise(t * 1.1, 1) * 5 * k, sy: noise(t * 0.9, 2) * 4 * k, roll: noise(t * 0.6, 3) * 0.004 * k });
+const hand = (t, k = 1) => ({ sx: noise(t * 1.1, 1) * 4 * k, sy: noise(t * 0.9, 2) * 3.5 * k, roll: noise(t * 0.6, 3) * 0.003 * k });
 const cam = o => new Camera(o);
 
-// Helper: 2.8s dynamic camera-angle cycle (0: Wide, 1: Close-Up Hero, 2: Close-Up Subject/OTS, 3: Dramatic Push-In)
-const cutBeat = (t, period = 3.0) => ({ idx: Math.floor(t / period) % 4, u: (t % period) / period });
-// Animated speech/breathing mouth helper
 const talkExp = (base, t, active = 1) => {
   const e = typeof base === 'string' ? { ...C.EXP[base] } : { ...base };
-  if (active) e.mo = Math.max(e.mo, 0.14 + 0.22 * Math.abs(Math.sin(t * 11.5)) * (0.5 + 0.5 * Math.sin(t * 3.7)));
+  if (active) e.mo = Math.max(e.mo, 0.14 + 0.24 * Math.abs(Math.sin(t * 11.5)) * (0.5 + 0.5 * Math.sin(t * 3.7)));
   return e;
 };
 
@@ -37,9 +34,61 @@ function floatNum(c, x, y, num, t, o = {}) {
   c.save();
   c.translate(x, y + bob);
   c.scale(sc, sc);
-  glow(c, 0, 0, 130, glowCol, (o.ga ?? 0.82) * (0.85 + 0.15 * Math.sin(t * 5 + (o.seed || 0))));
+  glow(c, 0, 0, 130, glowCol, (o.ga ?? 0.85) * (0.85 + 0.15 * Math.sin(t * 5 + (o.seed || 0))));
   c.globalAlpha = clamp(pop * 1.4) * (o.alpha ?? 1);
-  text(c, String(num), 0, 0, o.size || 84, col, { st: 14, sc: o.stroke || INK });
+  text(c, String(num), 0, 0, o.size || 86, col, { st: 14, sc: o.stroke || INK });
+  c.restore();
+}
+
+function drawCup(c, x, y, sc = 1) {
+  c.save(); c.translate(x, y); c.scale(sc, sc);
+  c.fillStyle = '#fff5e4'; c.strokeStyle = INK; c.lineWidth = 5;
+  c.beginPath(); c.roundRect(-24, -20, 48, 42, 8); c.fill(); c.stroke();
+  c.beginPath(); c.arc(24, 0, 12, -1.3, 1.3); c.stroke();
+  c.fillStyle = '#9c5a2c'; c.fillRect(-18, -14, 36, 10);
+  c.restore();
+}
+
+function drawPhone(c, x, y, ang = 0, sc = 1) {
+  c.save(); c.translate(x, y); c.rotate(ang); c.scale(sc, sc);
+  c.fillStyle = '#242234'; c.strokeStyle = INK; c.lineWidth = 5;
+  c.beginPath(); c.roundRect(-20, -36, 40, 72, 7); c.fill(); c.stroke();
+  c.fillStyle = '#8ad8ff'; c.fillRect(-14, -28, 28, 52);
+  c.restore();
+}
+
+function drawBottle(c, x, y, ang = 0, broken = 0) {
+  c.save(); c.translate(x, y); c.rotate(ang);
+  if (!broken) {
+    c.fillStyle = '#2ec4b6'; c.strokeStyle = INK; c.lineWidth = 5;
+    c.beginPath(); c.roundRect(-16, -42, 32, 84, 10); c.fill(); c.stroke();
+    c.fillStyle = '#e71d36'; c.fillRect(-16, -12, 32, 24);
+    c.fillStyle = '#1b1b28'; c.fillRect(-10, -54, 20, 14);
+  } else {
+    for (let i = 0; i < 6; i++) {
+      c.fillStyle = i % 2 ? '#2ec4b6' : '#a8f0e8'; c.strokeStyle = INK; c.lineWidth = 3;
+      const a = i * 1.1; c.beginPath(); c.moveTo(Math.cos(a) * 18, Math.sin(a) * 18);
+      c.lineTo(Math.cos(a + 0.4) * 44, Math.sin(a + 0.4) * 44);
+      c.lineTo(Math.cos(a + 0.8) * 20, Math.sin(a + 0.8) * 20); c.closePath(); c.fill(); c.stroke();
+    }
+  }
+  c.restore();
+}
+
+function drawDiary(c, x, y, ang = 0, sc = 1) {
+  c.save(); c.translate(x, y); c.rotate(ang); c.scale(sc, sc);
+  c.fillStyle = '#261e2a'; c.strokeStyle = INK; c.lineWidth = 5;
+  c.beginPath(); c.roundRect(-34, -44, 68, 88, 6); c.fill(); c.stroke();
+  c.fillStyle = '#f8ecd0'; c.fillRect(26, -38, 10, 76);
+  c.strokeStyle = '#d9283a'; c.lineWidth = 4; c.beginPath(); c.moveTo(-18, -44); c.lineTo(-18, 44); c.stroke();
+  c.restore();
+}
+
+function drawBandage(c, x, y, bloody = 0) {
+  c.save(); c.translate(x, y);
+  c.fillStyle = '#f5f2ea'; c.strokeStyle = INK; c.lineWidth = 4;
+  c.beginPath(); c.roundRect(-24, -14, 48, 28, 6); c.fill(); c.stroke();
+  if (bloody) { c.fillStyle = 'rgba(205,30,45,0.82)'; c.beginPath(); c.arc(4, 2, 10, 0, 7); c.fill(); }
   c.restore();
 }
 
@@ -123,11 +172,11 @@ function bridgeBg(c, t, dark = 0.45, sparkOn = 0, zoom = 1) {
   if (sparkOn > 0) {
     const sw = Math.sin(t * 16) * 38;
     c.strokeStyle = '#181826'; c.lineWidth = 12;
-    c.beginPath(); c.moveTo(1180, -40); c.quadraticCurveTo(1140 + sw, 280, 1080 + sw * 1.4, lerp(180, 565, clamp(sparkOn))); c.stroke();
-    const sx = 1080 + sw * 1.4, sy = lerp(180, 565, clamp(sparkOn));
-    glow(c, sx, sy, 280, '110,220,255', 0.95);
-    for (let i = 0; i < 10; i++) {
-      const a = t * 20 + i * 0.7, l = 45 + 75 * hash(i + Math.floor(t * 30));
+    c.beginPath(); c.moveTo(1180, -40); c.quadraticCurveTo(1140 + sw, 280, 1080 + sw * 1.4, lerp(160, 565, clamp(sparkOn))); c.stroke();
+    const sx = 1080 + sw * 1.4, sy = lerp(160, 565, clamp(sparkOn));
+    glow(c, sx, sy, 300, '110,220,255', 0.96);
+    for (let i = 0; i < 12; i++) {
+      const a = t * 22 + i * 0.55, l = 45 + 85 * hash(i + Math.floor(t * 30));
       c.strokeStyle = i % 2 ? '#ffffff' : '#66e0ff'; c.lineWidth = 6;
       c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + Math.cos(a) * l, sy + Math.sin(a) * l); c.stroke();
     }
@@ -168,6 +217,14 @@ function garageBg(c, t, o = {}) {
   c.fillStyle = '#5a5060'; for (let i = 0; i < 4; i++) c.fillRect(-130, 58 + i * 16, 240, 8);
   c.fillStyle = '#d9283a'; c.beginPath(); c.arc(0, -122, 10, 0, 7); c.fill();
   c.restore();
+  if (o.door !== undefined) {
+    const open = o.door;
+    c.fillStyle = '#2d303d'; c.strokeStyle = INK; c.lineWidth = 8;
+    c.fillRect(90, 210, lerp(310, 140, open), 610); c.strokeRect(90, 210, lerp(310, 140, open), 610);
+    if (open < 0.2) {
+      c.fillStyle = '#d93848'; c.fillRect(340, 505, 85, 24); c.strokeRect(340, 505, 85, 24);
+    }
+  }
   c.save(); c.translate(1740, 240);
   Q.clock(c, 74, 8 + (o.min ?? 10) / 60, o.min ?? 10, { rim: '#5a4e68', sec: (t * 6) % 60 });
   c.restore();
@@ -176,10 +233,10 @@ function garageBg(c, t, o = {}) {
   c.restore();
 }
 
-function diaryPage(c, t, dateStr, line1, line2, resultStr, u = 0.5) {
+function diaryPage(c, t, dateStr, line1, line2, resultStr, u = 0.5, tears = 0) {
   c.fillStyle = '#19152b'; c.fillRect(0, 0, W, H);
   glow(c, 960, 520, 820, '255,215,140', 0.30);
-  const sc = lerp(0.96, 1.08, u);
+  const sc = lerp(0.96, 1.07, u);
   c.save(); c.translate(960, 540); c.scale(sc, sc); c.rotate(-0.02 + Math.sin(t * 1.4) * 0.008);
   c.fillStyle = '#2d2228'; c.strokeStyle = INK; c.lineWidth = 10;
   c.beginPath(); c.roundRect(-520, -390, 1040, 780, 22); c.fill(); c.stroke();
@@ -188,224 +245,290 @@ function diaryPage(c, t, dateStr, line1, line2, resultStr, u = 0.5) {
   c.strokeStyle = 'rgba(120,145,195,0.45)'; c.lineWidth = 3;
   for (let y = -260; y <= 310; y += 56) { c.beginPath(); c.moveTo(-455, y); c.lineTo(455, y); c.stroke(); }
   c.strokeStyle = 'rgba(215,75,85,0.5)'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, -360); c.lineTo(0, 360); c.stroke();
-  text(c, dateStr, 0, -280, 56, '#241840');
-  text(c, line1, 0, -145, 44, '#2c2238');
-  text(c, line2, 0, -35, 44, '#2c2238');
-  const slash = ramp(u, 0.15, 0.55);
+  text(c, dateStr, 0, -280, 54, '#241840');
+  text(c, line1, 0, -145, 42, '#2c2238');
+  text(c, line2, 0, -35, 42, '#2c2238');
+  const slash = ramp(u, 0.25, 0.65);
   c.strokeStyle = '#d92438'; c.lineWidth = 12; c.lineCap = 'round';
   c.beginPath(); c.moveTo(-390, -135); c.lineTo(lerp(-390, 390, slash), lerp(-135, -155, slash)); c.stroke();
-  text(c, resultStr, 0, 155, 46, '#c61f34');
+  text(c, resultStr, 0, 155, 44, '#c61f34');
+  if (tears) {
+    for (let i = 0; i < 3; i++) {
+      const ty = ((t * 160 + i * 240) % 520) - 240;
+      c.fillStyle = 'rgba(120,195,255,0.55)';
+      c.beginPath(); c.arc(-220 + i * 210, ty, 12, 0, 7); c.fill();
+    }
+  }
   c.restore();
 }
 
-// ============================================================================
-// ACT 1: MORNING DISCOVERY, STREET, BUS, ROHAN 2 & KABIR 482 (0:00 - 3:36)
-// ============================================================================
 function act1_opening(c, t) {
-  const b = cutBeat(t, 3.2);
-  if (t < 3.2) {
+  if (t < 3.64) {
     c.fillStyle = '#e8cfa8'; c.fillRect(0, 0, W, H);
     glow(c, 1580, 220, 650, '255,226,155', 0.45);
-    c.save(); c.translate(820, 420); c.scale(lerp(0.84, 0.92, t / 3.2), lerp(0.84, 0.92, t / 3.2));
-    Q.bed(c, t, { exp: 'neutral', blink: t < 0.75 ? 0.06 : 1, yaw: lerp(0, 0.35, ramp(t, 1, 2)), press: 0 });
+    c.save(); c.translate(820, 420); c.scale(lerp(0.84, 0.92, t / 3.64), lerp(0.84, 0.92, t / 3.64));
+    Q.bed(c, t, { exp: 'neutral', blink: t < 1.1 ? 0.05 : 1, yaw: lerp(0, 0.45, ramp(t, 1.2, 2.8)), press: ramp(t, 1.4, 2.2) });
     c.restore();
-    const ring = t < 1.35 ? Math.sin(t * 55) * 8 : 0;
+    const ring = t < 1.8 ? Math.sin(t * 58) * 9 : 0;
     c.save(); c.translate(1450 + ring, 425); Q.clock(c, 92, 6.5, 30, { rim: '#e03e4a', sec: (t * 6) % 60 }); c.restore();
-  } else if (t < 33.8) {
-    const closeMom = (t >= 12.8 && t < 18.8) || (t >= 21.6 && t < 25.0);
-    const closeHero = (t >= 18.8 && t < 21.6);
-    const cm = cam(closeMom
-      ? { x: 0.12, y: 1.44, z: lerp(2.1, 2.48, b.u), yaw: 0.02, pitch: 0.15, f: 1.36, ...hand(t, 0.5) }
-      : closeHero
-        ? { x: 0, y: 1.08, z: lerp(0.8, 0.98, b.u), yaw: 0, pitch: 0.04, f: 1.45, ...hand(t, 0.8) }
-        : { x: lerp(-0.28, 0.12, b.u), y: 1.24, z: lerp(1.05, 1.38, b.u), yaw: 0.04, pitch: 0.07, f: 1.22, ...hand(t, 0.6) }
+  } else if (t < 33.80) {
+    const rub = t < 5.70;
+    const lookNum = t >= 13.00 && t < 19.12;
+    const shutEyes = t >= 19.12 && t < 23.32;
+    const teaCup = t >= 25.04 && t < 29.80;
+    const leave = t >= 30.30;
+    const cm = cam(lookNum
+      ? { x: 0.14, y: 1.46, z: lerp(1.9, 2.48, ramp(t, 13.0, 18.8)), yaw: 0.02, pitch: 0.16, f: 1.38, ...hand(t, 0.5) }
+      : shutEyes
+        ? { x: -0.05, y: 1.08, z: lerp(0.85, 1.08, ramp(t, 19.1, 23.2)), yaw: 0, pitch: 0.04, f: 1.48, ...hand(t, 0.7) }
+        : { x: lerp(-0.22, 0.10, ramp(t, 3.6, 33.8)), y: 1.24, z: lerp(1.05, 1.36, ramp(t, 3.6, 33.8)), yaw: 0.04, pitch: 0.07, f: 1.22, ...hand(t, 0.6) }
     );
     Q.kitchen(c, cm, t);
-    if (!closeHero) {
+    if (!shutEyes) {
       const X = place(c, cm, 'maa', { x: 0.18, z: 3.65 }, {
-        exp: t > 25 ? talkExp('worried', t) : 'soft', yaw: t > 25 ? -0.45 : -0.22 + 0.1 * Math.sin(t), bodyYaw: -0.4,
+        exp: teaCup ? talkExp('worried', t, 1) : 'soft',
+        yaw: teaCup ? -0.55 : -0.22 + 0.08 * Math.sin(t), bodyYaw: teaCup ? -0.5 : -0.35,
         bob: 2.5 * Math.sin(t * 2.2), blink: blink(t % 3.1, [1.4]),
-        armL: { hand: [-125, -470 + 12 * Math.sin(t * 3.5)], bend: 1, pose: 'grip' },
+        armL: { hand: teaCup ? [-220, -450] : [-125, -470 + 12 * Math.sin(t * 3.5)], bend: 1, pose: 'grip' },
       }, { sun: 0.65, shade: 0.12 });
-      if (t >= 12.0) {
+      if (teaCup) {
+        const cp = toScreen(X, [-220, -450]);
+        drawCup(c, cp[0], cp[1], X.s * 1.1);
+      }
+      if (t >= 16.2) {
         const p = toScreen(X, [0, -1155]);
-        floatNum(c, p[0], p[1], '14', t, { pop: ramp(t, 12.0, 12.8), scale: X.s * 1.62, size: 88, glow: '200,242,255', seed: 1 });
+        floatNum(c, p[0], p[1], '14', t, { pop: ramp(t, 16.2, 18.2), scale: X.s * 1.65, size: 90, glow: '200,242,255', seed: 1 });
       }
     }
-    if (!closeMom) {
-      const hx = closeHero ? 0 : (t > 29.6 ? lerp(-0.4, 1.45, ramp(t, 29.6, 33.6)) : -0.52);
-      const hw = t > 29.6 ? walkSide((hx + 0.4) / C.UNIT, 1, 180, C.BODY.hero) : {};
-      place(c, cm, 'hero', { x: hx, z: closeHero ? 2.0 : 2.25 }, {
-        exp: closeHero ? 'worried' : (t > 6 ? 'shock' : 'neutral'),
-        pack: t > 29.6 ? 1 : 0, yaw: closeHero ? Math.sin(t * 9) * 0.08 : 0.65, bodyYaw: closeHero ? 0 : 0.55,
-        blink: closeHero && t < 20.2 ? 0.04 : blink(t % 2.8, [1.2]),
-        ...(closeHero ? { armL: { hand: [-95, -660], bend: -1, pose: 'flat', ang: -1.1 }, armR: { hand: [95, -660], bend: 1, pose: 'flat', ang: Math.PI + 1.1 }, front: { armL: 'over', armR: 'over' } } : {}),
+    if (!lookNum) {
+      const hx = shutEyes ? 0 : (rub ? lerp(-1.1, -0.52, ramp(t, 3.64, 5.7)) : (leave ? lerp(-0.52, 1.45, ramp(t, 30.3, 33.8)) : -0.52));
+      const hw = (rub || leave) ? walkSide((hx + 1.1) / C.UNIT, 1, 180, C.BODY.hero) : {};
+      place(c, cm, 'hero', { x: hx, z: shutEyes ? 2.0 : 2.25 }, {
+        exp: shutEyes ? 'worried' : (t >= 13 ? 'shock' : 'neutral'),
+        pack: leave ? 1 : 0, yaw: shutEyes ? Math.sin(t * 8) * 0.1 : 0.65, bodyYaw: shutEyes ? 0 : 0.55,
+        blink: (shutEyes && t < 21.8) ? 0.03 : blink(t % 2.8, [1.2]),
+        ...((rub || shutEyes) ? { armL: { hand: [-95, -660], bend: -1, pose: 'flat', ang: -1.1 }, armR: { hand: [95, -660], bend: 1, pose: 'flat', ang: Math.PI + 1.1 }, front: { armL: 'over', armR: 'over' } } : {}),
         ...hw,
       }, { sun: 0.55, shade: 0.14 });
     }
-  } else if (t < 53.8) {
-    const u = t - 33.8;
-    const zoom = b.idx === 1 ? lerp(1.06, 1.16, b.u) : lerp(1.0, 1.06, b.u);
-    c.save(); c.translate(W / 2, H / 2); c.scale(zoom, zoom); c.translate(-W / 2, -H / 2);
-    streetBg(c, t, u * 80, 0);
-    const hw = walkFront(u * 2.1, 0.7);
+  } else if (t < 53.82) {
+    const u = t - 33.80;
+    streetBg(c, t, u * 85, 0);
+    const hw = walkFront(u * 2.4, 0.75);
     Q.fig(c, 'hero', 380, 1020, 0.78, { exp: 'shock', pack: 1, yaw: 0.72, bodyYaw: 0.55, ...hw, blink: blink(t % 3, [1.5]) });
-    if (t < 44.8) {
-      const ux = lerp(1280, 1020, ramp(t, 39.2, 44.8));
-      const uw = walkSide((1280 - ux) * 1.4, -1, 210);
+    if (t >= 39.0 && t < 45.10) {
+      const ux = lerp(1420, 980, ramp(t, 39.0, 45.1));
+      const uw = walkSide((1420 - ux) * 1.4, -1, 210);
       Q.fig(c, 'uncle', ux, 915, 0.62, { exp: 'neutral', yaw: -0.6, bodyYaw: -0.7, ...uw, prop: (cc, ink, w) => { if (w === 'mid') Q.paper(cc, -90, -510, 250, 210, ink, t); } });
-      floatNum(c, ux, 210, '0', t, { scale: 1.38, size: 102, col: '#f2f4ff', glow: '200,220,255', seed: 10 });
-    } else if (t < 47.4) {
+      floatNum(c, ux, 200, '0', t, { pop: ramp(t, 42.4, 43.2), scale: 1.4, size: 102, col: '#f2f4ff', glow: '200,220,255', seed: 10 });
+    } else if (t >= 45.10 && t < 47.00) {
       Q.fig(c, 'bhaiya', 1140, 915, 0.62, { exp: 'smile', yaw: -0.5, bodyYaw: -0.6, bob: 3 * Math.sin(t * 4) });
-      floatNum(c, 1140, 210, '0', t, { scale: 1.38, size: 102, col: '#f2f4ff', glow: '200,220,255', seed: 11 });
-    } else if (t < 50.4) {
+      floatNum(c, 1140, 200, '0', t, { pop: ramp(t, 45.2, 45.8), scale: 1.4, size: 102, col: '#f2f4ff', glow: '200,220,255', seed: 11 });
+    } else if (t >= 47.00 && t < 50.30) {
       Q.fig(c, 'guard', 1140, 920, 0.64, { exp: 'neutral', yaw: -0.35, bodyYaw: -0.25, bob: 2 * Math.sin(t * 2) });
-      floatNum(c, 1140, 165, '1', t, { scale: 1.42, size: 104, col: '#fff5b8', glow: '255,225,130', seed: 12 });
-    } else {
-      Q.busSide(c, lerp(2000, 1180, ramp(t, 50.4, 53.4, 'out')), 865, 0.76, t, { 0: ['meera', 0, 'smile', 0.2], 2: ['rohan', 0, 'smile', -0.2] });
+      floatNum(c, 1140, 160, '1', t, { pop: ramp(t, 48.8, 49.5), scale: 1.44, size: 104, col: '#fff5b8', glow: '255,225,130', seed: 12 });
+    } else if (t >= 50.30) {
+      Q.busSide(c, lerp(2050, 1160, ramp(t, 50.3, 53.5, 'out')), 865, 0.76, t, { 0: ['meera', 0, 'smile', 0.2], 2: ['rohan', 0, 'smile', -0.2] });
     }
-    c.restore();
-  } else if (t < 65.0) {
-    const cm = cam({ x: lerp(-0.2, 0.08, b.u), y: 1.38, z: lerp(-1.1, -0.6, b.u), yaw: 0.04, pitch: 0.04, f: 1.24, ...hand(t, 0.7) });
+  } else if (t < 65.40) {
+    const cm = cam({ x: lerp(-0.18, 0.1, ramp(t, 53.8, 65.4)), y: 1.38, z: lerp(-1.1, -0.55, ramp(t, 53.8, 65.4)), yaw: 0.04, pitch: 0.04, f: 1.24, ...hand(t, 0.7) });
     Q.bus(c, cm, t);
     const X = place(c, cm, 'papa', { x: 0.42, z: 1.35 }, { sit: 1, exp: 'neutral', yaw: -0.25, bob: Q.SIT.tall + 3 * Math.sin(t * 7) }, { sun: 0.4 });
     const p = toScreen(X, [0, -1120]);
-    floatNum(c, p[0], p[1], '1', t, { scale: X.s * 1.55, size: 90, col: '#eef6ff', glow: '185,225,255', seed: 14 });
+    floatNum(c, p[0], p[1], '1', t, { pop: ramp(t, 56.8, 58.0), scale: X.s * 1.55, size: 90, col: '#eef6ff', glow: '185,225,255', seed: 14 });
     place(c, cm, 'hero', { x: -0.58, z: 0.42 }, { exp: 'worried', pack: 1, yaw: 0.65, bodyYaw: 0.45, bob: 2 * Math.sin(t * 7) }, { sun: 0.35 });
-  } else if (t < 103.0) {
-    // Dynamic 3-angle corridor dialogue with Rohan (green 2) + walking past Teacher (0) & Nurse (2)
-    const angle = b.idx;
-    const cm = cam(angle === 1
-      ? { x: 0.28, y: 1.12, z: lerp(1.15, 1.45, b.u), yaw: 0.14, pitch: 0.06, f: 1.42, ...hand(t, 0.6) }
-      : angle === 2
-        ? { x: -0.35, y: 1.05, z: lerp(1.05, 1.35, b.u), yaw: -0.10, pitch: 0.04, f: 1.38, ...hand(t, 0.6) }
-        : { x: lerp(-0.15, 0.08, b.u), y: 1.05, z: lerp(0.35, 0.85, b.u), yaw: 0.02, pitch: 0.04, f: 1.18, ...hand(t, 0.7) }
+  } else if (t < 103.20) {
+    const ask = t >= 74.5 && t < 79.4;
+    const laugh = t >= 79.4 && t < 83.5;
+    const walkHall = t >= 91.9;
+    const cm = cam(laugh
+      ? { x: 0.32, y: 1.12, z: 1.45, yaw: 0.14, pitch: 0.06, f: 1.45, ...hand(t, 0.5) }
+      : ask
+        ? { x: -0.32, y: 1.05, z: 1.35, yaw: -0.10, pitch: 0.04, f: 1.4, ...hand(t, 0.6) }
+        : { x: lerp(-0.15, 0.15, ramp(t, 65.4, 103.2)), y: 1.06, z: lerp(0.35, 1.05, ramp(t, 65.4, 103.2)), yaw: 0.02, pitch: 0.04, f: 1.2, ...hand(t, 0.7) }
     );
     S.corridor(c, cm, { farR: 380 });
-    const XR = place(c, cm, 'rohan', { x: 0.62, z: 2.55 }, {
-      exp: talkExp(t > 78 && t < 86 ? 'smile' : 'neutral', t, angle === 1),
-      yaw: -0.5, bodyYaw: -0.35, bob: 2.5 * Math.sin(t * 2.5), blink: blink(t % 2.8, [1.2]),
-    }, { sun: 0.5 });
-    const pr = toScreen(XR, [0, -1040]);
-    floatNum(c, pr[0], pr[1], '2', t, { scale: XR.s * 1.65, size: 94, col: '#7dff9e', glow: '80,255,140', seed: 20 });
-    if (t >= 88) {
-      const X2 = place(c, cm, 'sir', { x: -1.15, z: 3.6 }, { exp: 'neutral', yaw: 0.4, bob: 2 * Math.sin(t * 2) }, { sun: 0.4 });
-      const p2 = toScreen(X2, [0, -1160]);
-      floatNum(c, p2[0], p2[1], '0', t, { scale: X2.s * 1.45, size: 84, col: '#eef2ff', glow: '200,220,255', seed: 21 });
+    if (!walkHall) {
+      const XR = place(c, cm, 'rohan', { x: 0.62, z: 2.55 }, {
+        exp: laugh ? talkExp('smile', t, 1) : 'neutral',
+        yaw: -0.5, bodyYaw: -0.35, bob: laugh ? 6 * Math.abs(Math.sin(t * 10)) : 2.5 * Math.sin(t * 2.5), blink: blink(t % 2.8, [1.2]),
+      }, { sun: 0.5 });
+      const pr = toScreen(XR, [0, -1040]);
+      floatNum(c, pr[0], pr[1], '2', t, { pop: ramp(t, 69.0, 70.2), scale: XR.s * 1.65, size: 94, col: '#7dff9e', glow: '80,255,140', seed: 20 });
+      place(c, cm, 'hero', { x: -0.48, z: 2.45 }, { exp: ask ? talkExp('worried', t, 1) : 'worried', pack: 1, yaw: 0.58, bodyYaw: 0.4, blink: blink(t % 3.1, [1.4]) }, { sun: 0.6 });
+    } else {
+      const hw = walkFront((t - 91.9) * 2.2, 0.6);
+      place(c, cm, 'hero', { x: -0.42, z: 2.25 }, { exp: 'worried', pack: 1, yaw: 0.5, bodyYaw: 0.3, ...hw }, { sun: 0.5 });
+      if (t < 99.0) {
+        const XS = place(c, cm, 'arjun', { x: 0.65, z: 2.8 }, { exp: 'neutral', yaw: -0.4 }, { sun: 0.4 });
+        const ps = toScreen(XS, [0, -1060]);
+        floatNum(c, ps[0], ps[1], t < 97.9 ? '0' : '1', t, { scale: XS.s * 1.55, size: 88, col: '#eef2ff', glow: '200,220,255', seed: 21 });
+      } else if (t < 101.3) {
+        const XT = place(c, cm, 'sir', { x: 0.65, z: 2.8 }, { exp: 'neutral', yaw: -0.4 }, { sun: 0.4 });
+        const pt = toScreen(XT, [0, -1160]);
+        floatNum(c, pt[0], pt[1], '0', t, { scale: XT.s * 1.55, size: 90, col: '#eef2ff', glow: '200,220,255', seed: 22 });
+      } else {
+        const XN = place(c, cm, 'meera', { x: 0.65, z: 2.8 }, { exp: 'soft', yaw: -0.4 }, { sun: 0.4 });
+        const pn = toScreen(XN, [0, -1060]);
+        floatNum(c, pn[0], pn[1], '2', t, { scale: XN.s * 1.55, size: 90, col: '#7dff9e', glow: '80,255,140', seed: 23 });
+      }
     }
-    place(c, cm, 'hero', { x: -0.48, z: 2.45 }, { exp: talkExp('worried', t, angle === 2), pack: 1, yaw: 0.58, bodyYaw: 0.4, blink: blink(t % 3.1, [1.4]) }, { sun: 0.6 });
-  } else if (t < 182.0) {
-    // Classroom with REAL 40 students (Q.seats) + Kabir dark hoodie RED 482 + Eye Close-Up!
-    if (t >= 127 && t < 131) {
+  } else if (t < 151.10) {
+    if (t >= 135.3 && t < 137.4) {
       F.eyeShot(c, {
-        zoom: lerp(1.0, 1.32, (t - 127) / 4), open: 1.05, brow: 0.7,
+        zoom: lerp(1.0, 1.35, (t - 135.3) / 2.1), open: 1.08, brow: 0.75,
         reflect: q => { text(q, '482', 12, 24, 96, '#ff3b4e', { st: 8 }); },
       });
       return;
     }
-    const focusKabir = (t >= 120 && t < 155) || (b.idx === 1 || b.idx === 3);
-    const cm = cam(focusKabir
-      ? { x: lerp(0.85, 1.15, b.u), y: 1.36, z: lerp(2.85, 3.45, b.u), yaw: 0.14, pitch: 0.08, f: 1.52, ...hand(t, 0.5) }
-      : { x: lerp(-0.25, 0.25, b.u), y: 1.42, z: lerp(0.95, 1.45, b.u), yaw: 0.05, pitch: 0.03, f: 1.15, ...hand(t, 0.6) }
+    const pushKabir = t >= 110.0 && t < 135.3;
+    const period1 = t >= 137.4;
+    const cm = cam(pushKabir
+      ? { x: lerp(0.5, 1.15, ramp(t, 110.0, 134.5)), y: 1.36, z: lerp(2.1, 3.55, ramp(t, 110.0, 134.5)), yaw: 0.14, pitch: 0.08, f: 1.5, ...hand(t, 0.5) }
+      : { x: lerp(-0.25, 0.35, ramp(t, 137.4, 151.1)), y: 1.42, z: lerp(0.95, 1.55, ramp(t, 137.4, 151.1)), yaw: 0.06, pitch: 0.03, f: 1.18, ...hand(t, 0.6) }
     );
     Q.classroom(c, cm, t);
     Q.seats(c, cm, t, { r0: 2, r1: 4 });
     const XK = place(c, cm, 'kabirDark', { x: 1.48, z: 5.2 }, {
-      sit: 1, exp: 'angry', yaw: -0.35 + 0.08 * Math.sin(t * 0.9), bodyYaw: -0.25, bob: Q.SIT.tall + 2 * Math.sin(t * 2), blink: blink(t % 3.8, [2.1]),
+      sit: 1, exp: 'angry', yaw: -0.35 + 0.08 * Math.sin(t * 0.9), bodyYaw: -0.25,
+      lean: period1 ? 0.22 : 0, bob: Q.SIT.tall + 2 * Math.sin(t * 2), blink: blink(t % 3.8, [2.1]),
     }, { shade: 0.35 });
     const pk = toScreen(XK, [0, -1160]);
-    floatNum(c, pk[0], pk[1], '482', t, { pop: ramp(t, 118, 123), scale: XK.s * 2.15, size: 112, col: '#ff3b4e', glow: '255,40,65', ga: 0.98, seed: 482 });
-    if (!focusKabir) {
-      place(c, cm, 'hero', { x: -0.38, z: 2.8 }, { sit: 1, exp: 'scared', yaw: 1.15, bodyYaw: 0.5, bob: Q.SIT.hero + 2 * Math.sin(t * 3) }, { sun: 0.4 });
-      place(c, cm, 'rohan', { x: -1.45, z: 2.9 }, { sit: 1, exp: talkExp('neutral', t, t > 155), yaw: 0.3, bob: Q.SIT.kid }, { sun: 0.4 });
+    if (t >= 132.8) {
+      floatNum(c, pk[0], pk[1], '482', t, { pop: ramp(t, 132.8, 135.2), scale: XK.s * 2.15, size: 112, col: '#ff3b4e', glow: '255,40,65', ga: 0.98, seed: 482 });
+    }
+    if (!pushKabir) {
+      const lookBack = period1 ? Math.sin(t * 1.4) > -0.2 : false;
+      place(c, cm, 'hero', { x: -0.38, z: 2.8 }, { sit: 1, exp: 'scared', yaw: lookBack ? 1.25 : 0.2, bodyYaw: lookBack ? 0.55 : 0, bob: Q.SIT.hero + 2 * Math.sin(t * 3) }, { sun: 0.4 });
+      place(c, cm, 'rohan', { x: -1.45, z: 2.9 }, { sit: 1, exp: 'neutral', yaw: 0.25, bob: Q.SIT.kid }, { sun: 0.4 });
     }
     Q.beam(c, cm, 0.28);
+  } else if (t < 181.90) {
+    const cm = cam({ x: lerp(-0.15, 0.15, ramp(t, 151.1, 181.9)), y: 1.08, z: lerp(0.7, 1.1, ramp(t, 151.1, 181.9)), yaw: 0.03, pitch: 0.04, f: 1.24, ...hand(t, 0.6) });
+    S.corridor(c, cm, { farR: 380 });
+    place(c, cm, 'hero', { x: -0.52, z: 2.45 }, { exp: talkExp('worried', t, 1), yaw: 0.65, bodyYaw: 0.45 }, { sun: 0.55 });
+    const XR = place(c, cm, 'rohan', { x: 0.55, z: 2.55 }, { exp: 'worried', yaw: -0.55, bodyYaw: -0.4 }, { sun: 0.5 });
+    const pr = toScreen(XR, [0, -1040]);
+    floatNum(c, pr[0], pr[1], '2', t, { scale: XR.s * 1.55, size: 90, col: '#7dff9e', glow: '80,255,140', seed: 24 });
+    if (t >= 161.5 && t < 172.0) {
+      const X3 = place(c, cm, t < 166.5 ? 'arjun' : 'kabir', { x: 0.05, z: 3.9 }, { exp: 'smile', yaw: 0.1 }, { sun: 0.4 });
+      const p3 = toScreen(X3, [0, -1080]);
+      floatNum(c, p3[0], p3[1], '0', t, { scale: X3.s * 1.65, size: 94, col: '#eef2ff', glow: '200,220,255', seed: 29 });
+    }
   } else {
-    // 182 - 216.13: Crowded Canteen — eating samosa, choking, Rohan patting back!
-    const cm = cam(b.idx % 2 === 0
-      ? { x: lerp(-0.18, 0.08, b.u), y: 1.25, z: lerp(-2.5, -2.15, b.u), yaw: 0.04, pitch: 0.03, f: 1.24, ...hand(t, 0.7) }
-      : { x: -0.25, y: 1.18, z: lerp(-1.85, -1.55, b.u), yaw: -0.06, pitch: 0.04, f: 1.42, ...hand(t, 0.8) }
+    const choke = t >= 193.6 && t < 206.7;
+    const pat = t >= 202.6 && t < 206.9;
+    const relief = t >= 206.9;
+    const cm = cam(choke
+      ? { x: -0.22, y: 1.18, z: lerp(-2.1, -1.55, ramp(t, 193.6, 203.0)), yaw: -0.05, pitch: 0.04, f: 1.44, ...hand(t, 1.2) }
+      : { x: lerp(-0.15, 0.12, ramp(t, 181.9, 216.1)), y: 1.25, z: lerp(-2.45, -1.9, ramp(t, 181.9, 216.1)), yaw: 0.04, pitch: 0.03, f: 1.26, ...hand(t, 0.6) }
     );
-    Q.canteen(c, cm, t);
-    Q.counter(c, cm, t);
-    Q.displayCase(c, cm, -0.8, 0.35, { t });
-    const choke = t >= 194 && t < 206, pat = t >= 202 && t < 209;
+    Q.canteen(c, cm, t); Q.counter(c, cm, t); Q.displayCase(c, cm, -0.8, 0.35, { t });
     place(c, cm, 'hero', { x: -0.45, z: -0.8 }, {
-      exp: choke ? 'scared' : 'worried', yaw: 0.4, bodyYaw: 0.3,
-      headY: choke ? Math.sin(t * 24) * 14 : 0,
-      armL: { hand: choke ? [-40, -560] : [-90, -320], bend: 1 }, armR: { hand: choke ? [40, -560] : [90, -320], bend: -1 },
+      exp: choke ? 'scared' : (relief ? 'shock' : 'worried'), tear: t >= 198.5 && t < 208.5 ? 1 : 0,
+      yaw: relief ? 0.65 : 0.4, bodyYaw: 0.3,
+      headY: choke ? Math.sin(t * 26) * 16 : 0,
+      lean: choke ? 0.25 : 0,
+      armL: { hand: choke ? [-45, -565] : [-90, -320], bend: 1 },
+      armR: { hand: choke ? [45, -565] : [90, -320], bend: -1 },
     }, { sun: 0.4 });
-    const XR = place(c, cm, 'rohan', { x: pat ? 0.15 : 0.65, z: -0.85 }, {
-      exp: pat ? 'worried' : 'smile', yaw: -0.55, bodyYaw: -0.45,
-      armL: { hand: pat ? [-170, -450 + Math.sin(t * 22) * 35] : [-90, -320], bend: 1 },
+    const patSwing = pat ? Math.sin((t - 202.6) * 15) * 45 : 0;
+    const XR = place(c, cm, 'rohan', { x: pat ? 0.12 : 0.65, z: -0.85 }, {
+      exp: pat ? 'worried' : (relief ? 'soft' : 'smile'), yaw: -0.55, bodyYaw: -0.45,
+      armL: { hand: pat ? [-185, -455 + patSwing] : [-90, -320], bend: 1 },
     }, { sun: 0.4 });
     const pr = toScreen(XR, [0, -1040]);
-    floatNum(c, pr[0], pr[1], '2', t, { scale: XR.s * 1.58, size: 92, col: '#7dff9e', glow: '80,255,140', seed: 25 });
+    floatNum(c, pr[0], pr[1], '2', t, { scale: XR.s * 1.62, size: 94, col: '#7dff9e', glow: '80,255,140', seed: 25 });
+    if (t >= 210.0) {
+      c.fillStyle = `rgba(255,255,255,${0.48 * Math.sin(ramp(t, 210.0, 215.8) * Math.PI)})`;
+      c.fillRect(0, 0, W, H);
+    }
   }
-  F.motes(c, t, 18);
+  F.motes(c, t, 16);
 }
 
-// ============================================================================
-// ACT 2: 2->3 REALIZATION, BULLY FLASHBACKS & DELIVERY VAN (3:36 - 7:04)
-// ============================================================================
 function act2_van(c, t) {
-  const b = cutBeat(t, 3.0);
-  if (t < 295.0) {
-    if (t >= 235 && t < 268) {
-      // Mind-space flashback montage: Mom 14, Bus Driver 1, Nurse 2!
-      Q.voidBg(c, t);
-      const who = t < 248 ? 'maa' : (t < 258 ? 'papa' : 'meera');
-      const num = t < 248 ? '14' : (t < 258 ? '1' : '2');
-      Q.fig(c, who, 960, 980, lerp(0.76, 0.86, b.u), { exp: 'soft', yaw: Math.sin(t) * 0.25, bob: 3 * Math.sin(t * 2.5) });
-      floatNum(c, 960, 125, num, t, { scale: 1.55, size: 112, col: '#ffffff', glow: '185,235,255', seed: 40 });
-      F.motes(c, t, 28, '200,235,255', 0.7);
-      return;
-    }
-    const cm = cam(b.idx % 2 === 0
-      ? { x: t > 270 ? 0.45 : -0.1, y: 1.28, z: lerp(-2.3, -1.95, b.u), yaw: t > 270 ? 0.15 : 0.02, pitch: 0.05, f: 1.28, ...hand(t, 0.6) }
-      : { x: t > 270 ? 0.65 : 0.25, y: 1.32, z: lerp(-1.8, -1.45, b.u), yaw: 0.12, pitch: 0.08, f: 1.48, ...hand(t, 0.5) }
-    );
+  if (t < 236.41) {
+    const cm = cam({ x: 0.25, y: 1.32, z: lerp(-1.95, -1.45, ramp(t, 216.1, 236.4)), yaw: 0.1, pitch: 0.08, f: 1.46, ...hand(t, 0.5) });
     Q.canteen(c, cm, t); Q.counter(c, cm, t);
-    if (t < 270) {
-      const flash = ramp(t, 216.2, 218.5);
-      const XR = place(c, cm, 'rohan', { x: 0.45, z: -0.85 }, { exp: 'soft', yaw: -0.45, bodyYaw: -0.35, bob: 2 * Math.sin(t * 2) }, { sun: 0.4 });
-      const pr = toScreen(XR, [0, -1040]);
-      floatNum(c, pr[0], pr[1], flash > 0.5 ? '3' : '2', t, { scale: XR.s * 1.78, size: 102, col: '#ffffff', glow: '160,255,190', ga: 0.98, seed: 30 });
-      place(c, cm, 'hero', { x: -0.55, z: -0.8 }, { exp: 'shock', yaw: 0.65, bodyYaw: 0.5 }, { sun: 0.4 });
-      if (t < 220) { c.fillStyle = `rgba(255,255,255,${0.55 * (1 - ramp(t, 216.5, 220))})`; c.fillRect(0, 0, W, H); }
-    } else {
-      const XK = place(c, cm, 'kabirDark', { x: 0.95, z: 0.1 }, { exp: 'angry', yaw: -0.35, bodyYaw: -0.2, bob: 2 * Math.sin(t * 2) }, { shade: 0.3 });
-      const pk = toScreen(XK, [0, -1160]);
-      floatNum(c, pk[0], pk[1], '482', t, { scale: XK.s * 1.95, size: 108, col: '#ff3b4e', glow: '255,40,65', ga: 0.98, seed: 482 });
-      place(c, cm, 'hero', { x: -0.85, z: -0.95 }, { exp: 'shock', yaw: 0.72, bodyYaw: 0.55 }, { sun: 0.4 });
-    }
-  } else if (t < 365.0) {
-    // Bully Flashbacks with rapid angle cuts (Canteen bottle -> Locker 44 corridor -> Torn form!)
-    const cm = cam(b.idx % 2 === 0
-      ? { x: lerp(-0.25, 0.15, b.u), y: 1.05, z: lerp(1.0, 1.5, b.u), yaw: 0.08, pitch: 0.04, f: 1.24, ...hand(t, 0.8) }
-      : { x: 0.35, y: 0.85, z: lerp(1.5, 1.85, b.u), yaw: 0.12, pitch: 0.16, f: 1.44, ...hand(t, 0.7) }
-    );
+    const XR = place(c, cm, 'rohan', { x: 0.45, z: -0.85 }, { exp: 'soft', yaw: -0.45, bodyYaw: -0.35, bob: 2 * Math.sin(t * 2) }, { sun: 0.4 });
+    const pr = toScreen(XR, [0, -1040]);
+    floatNum(c, pr[0], pr[1], t > 217.5 ? '3' : '2', t, { scale: XR.s * 1.82, size: 104, col: '#ffffff', glow: '160,255,190', ga: 0.98, seed: 30 });
+    place(c, cm, 'hero', { x: -0.55, z: -0.8 }, { exp: 'shock', yaw: 0.65, bodyYaw: 0.5 }, { sun: 0.4 });
+    if (t < 219.5) { c.fillStyle = `rgba(255,255,255,${0.6 * (1 - ramp(t, 216.2, 219.5))})`; c.fillRect(0, 0, W, H); }
+  } else if (t < 270.13) {
+    Q.voidBg(c, t);
+    const who = t < 253.8 ? 'maa' : (t < 260.7 ? 'papa' : (t < 266.3 ? 'meera' : 'rohan'));
+    const num = t < 253.8 ? '14' : (t < 260.7 ? '1' : (t < 266.3 ? '2' : '3'));
+    Q.fig(c, who, 960, 980, 0.80, { exp: 'soft', yaw: Math.sin(t) * 0.25, bob: 3 * Math.sin(t * 2.5) });
+    floatNum(c, 960, 125, num, t, { scale: 1.55, size: 112, col: '#ffffff', glow: '185,235,255', seed: 40 });
+    F.motes(c, t, 28, '200,235,255', 0.7);
+  } else if (t < 296.77) {
+    const cm = cam({ x: lerp(0.35, 0.72, ramp(t, 270.1, 296.7)), y: 1.32, z: lerp(-2.1, -1.35, ramp(t, 270.1, 296.7)), yaw: 0.14, pitch: 0.08, f: 1.44, ...hand(t, 0.5) });
+    Q.canteen(c, cm, t); Q.counter(c, cm, t);
+    const XK = place(c, cm, 'kabirDark', { x: 0.95, z: 0.1 }, { exp: 'angry', yaw: -0.35, bodyYaw: -0.2, bob: 2 * Math.sin(t * 2) }, { shade: 0.3 });
+    const pk = toScreen(XK, [0, -1160]);
+    floatNum(c, pk[0], pk[1], '482', t, { scale: XK.s * 1.98, size: 108, col: '#ff3b4e', glow: '255,40,65', ga: 0.98, seed: 482 });
+    place(c, cm, 'hero', { x: -0.85, z: -0.95 }, { exp: 'shock', yaw: 0.72, bodyYaw: 0.55 }, { sun: 0.4 });
+  } else if (t < 309.21) {
+    const hit = ramp(t, 300.5, 303.0, 'out');
+    const cm = cam({ x: 0.1, y: 1.24, z: -1.9, yaw: 0.04, pitch: 0.04, f: 1.32, ...hand(t, 0.9) });
+    Q.canteen(c, cm, t); Q.counter(c, cm, t);
+    const XH = place(c, cm, 'hero', { x: -0.45, z: -0.8 }, { exp: hit > 0.3 ? 'shock' : 'smile', yaw: 0.5, lean: hit > 0.2 ? -0.18 : 0 }, { sun: 0.4 });
+    place(c, cm, 'kabirDark', { x: lerp(0.85, -0.05, hit), z: -0.75 }, { exp: 'angry', yaw: -0.7, bodyYaw: -0.6 }, { shade: 0.3 });
+    const bp = toScreen(XH, [110, -430]);
+    drawBottle(c, bp[0] + hit * 180, bp[1] + hit * hit * 320, hit * 3.5, hit > 0.85 ? 1 : 0);
+    c.fillStyle = 'rgba(130,85,45,0.18)'; c.fillRect(0, 0, W, H);
+  } else if (t < 322.29) {
+    const trip = ramp(t, 314.0, 317.2, 'out');
+    const cm = cam({ x: 0.1, y: 1.02, z: 1.25, yaw: 0.05, pitch: 0.06, f: 1.3, ...hand(t, 0.9) });
     S.corridor(c, cm, { farR: 350 });
-    const XK = place(c, cm, 'kabirDark', { x: 0.65, z: 3.1 }, { exp: 'angry', yaw: -0.65, bodyYaw: -0.5, armL: { hand: [-140, -420], pose: 'fist' }, bob: 2 * Math.sin(t * 3) }, { shade: 0.25 });
+    place(c, cm, 'kabirDark', { x: 0.45, z: 2.85 }, { exp: 'angry', yaw: -0.65, bodyYaw: -0.5 }, { shade: 0.25 });
+    place(c, cm, 'hero', { x: lerp(-0.55, 0.05, trip), z: 2.7 }, { exp: 'scared', yaw: 0.65, lean: trip * 0.55, bob: trip * 120 }, { sun: 0.5 });
+    if (t >= 318.0) place(c, cm, 'sir', { x: -1.1, z: 3.8 }, { exp: 'angry', yaw: 0.5 }, { sun: 0.4 });
+    c.fillStyle = 'rgba(130,85,45,0.18)'; c.fillRect(0, 0, W, H);
+  } else if (t < 362.07) {
+    const cm = cam({ x: 0, y: 1.06, z: lerp(1.1, 1.45, ramp(t, 322.3, 362.0)), yaw: 0.04, pitch: 0.05, f: 1.32, ...hand(t, 0.7) });
+    S.corridor(c, cm, { farR: 350 });
+    const XK = place(c, cm, 'kabirDark', { x: 0.65, z: 3.0 }, { exp: 'angry', yaw: -0.6, bodyYaw: -0.45, armL: { hand: [-120, -440], pose: 'grip' }, armR: { hand: [80, -440], pose: 'grip' } }, { shade: 0.28 });
     const pk = toScreen(XK, [0, -1150]);
-    floatNum(c, pk[0], pk[1], '482', t, { scale: XK.s * 1.85, size: 102, col: '#ff3b4e', glow: '255,40,65', seed: 482 });
-    place(c, cm, 'hero', { x: -0.55, z: 2.95 }, { exp: 'sad', yaw: 0.65, bodyYaw: 0.5, lean: t > 315 && t < 335 ? -0.24 : 0 }, { sun: 0.5 });
-    c.fillStyle = 'rgba(130,85,45,0.16)'; c.fillRect(0, 0, W, H);
+    floatNum(c, pk[0], pk[1], '482', t, { scale: XK.s * 1.88, size: 102, col: '#ff3b4e', glow: '255,40,65', seed: 482 });
+    place(c, cm, 'hero', { x: -0.55, z: 2.85 }, { exp: t < 337.4 ? 'sad' : 'angry', tear: t < 337.4 ? 1 : 0, yaw: 0.65, bodyYaw: 0.5 }, { sun: 0.5 });
+    if (t < 335.0) {
+      const pf = toScreen(XK, [-20, -430]);
+      for (let i = 0; i < 6; i++) {
+        c.save(); c.translate(pf[0] + (i - 2.5) * 28 + Math.sin(t * 5 + i) * 16, pf[1] + ((t - 322.3) * 45 + i * 30) % 260);
+        c.rotate(t * 2 + i); c.fillStyle = '#fffdf5'; c.strokeStyle = INK; c.lineWidth = 3;
+        c.fillRect(-16, -12, 32, 24); c.strokeRect(-16, -12, 32, 24); c.restore();
+      }
+      c.fillStyle = 'rgba(130,85,45,0.18)'; c.fillRect(0, 0, W, H);
+    }
   } else {
-    // School gate zebra crossing -> KABIR YANKS HERO BACK -> SPEEDING VAN!
-    const u = t - 365.0;
-    const yank = ramp(t, 386, 389, 'out'), vanPass = ramp(t, 398, 405, 'lin');
-    const zoom = t > 386 && t < 406 ? lerp(1.04, 1.15, ramp(t, 386, 402)) : lerp(1.0, 1.05, b.u);
+    const u = t - 362.07;
+    const yank = ramp(t, 383.0, 388.5, 'out');
+    const vanPass = ramp(t, 400.5, 408.5, 'lin');
+    const zoom = t >= 382.5 && t < 411.0 ? lerp(1.02, 1.16, ramp(t, 382.5, 402.0)) : 1.02;
     c.save(); c.translate(W / 2, H / 2); c.scale(zoom, zoom); c.translate(-W / 2, -H / 2);
-    streetBg(c, t, 400 + u * 28, 0.3);
-    c.fillStyle = 'rgba(255,255,255,0.75)';
+    streetBg(c, t, 400 + Math.min(u, 22) * 32, 0.32);
+    c.fillStyle = 'rgba(255,255,255,0.78)';
     for (let i = 0; i < 6; i++) c.fillRect(720 + i * 95, 835, 58, 220);
-    const hx = lerp(840, 520, yank);
-    Q.fig(c, 'hero', hx, lerp(920, 815, yank), 0.72, { exp: yank > 0.2 ? 'shock' : 'angry', pack: 1, yaw: 0.65, bodyYaw: 0.45, lean: yank > 0.2 && yank < 0.9 ? -0.35 : 0 });
-    Q.fig(c, 'kabirDark', hx - 165, 815, 0.72, { exp: 'angry', yaw: 0.45, bodyYaw: 0.35, armR: { hand: [160, -490], bend: -1, pose: 'grip' } });
-    floatNum(c, hx - 165, 115, '482', t, { scale: 1.32, size: 96, col: '#ff3b4e', glow: '255,40,65', seed: 482 });
+    const hx = lerp(860, 520, yank);
+    const hy = lerp(930, 815, yank);
+    const hw = t < 382.5 ? walkFront(u * 2.4, 0.65) : {};
+    Q.fig(c, 'hero', hx, hy, 0.72, {
+      exp: t >= 394.8 && t < 401 ? 'angry' : (yank > 0.15 ? 'shock' : 'angry'),
+      pack: 1, yaw: 0.65, bodyYaw: 0.45, lean: yank > 0.15 && yank < 0.92 ? -0.36 : 0, ...hw,
+    });
+    if (t >= 391.5) {
+      const dp = ramp(t, 391.5, 394.5, 'out');
+      drawPhone(c, lerp(hx + 60, hx + 165, dp), lerp(hy - 220, 865, dp), dp * 1.1, 0.9);
+    }
+    if (t >= 382.5) {
+      Q.fig(c, 'kabirDark', hx - 165, 815, 0.72, { exp: 'angry', yaw: 0.45, bodyYaw: 0.35, armR: { hand: yank < 0.95 ? [165, -490] : [90, -280], bend: -1, pose: 'grip' } });
+      floatNum(c, hx - 165, 115, '482', t, { scale: 1.32, size: 96, col: '#ff3b4e', glow: '255,40,65', seed: 482 });
+    }
     if (vanPass > 0.01 && vanPass < 0.99) {
-      const vx = lerp(2400, -700, vanPass);
+      const vx = lerp(2400, -750, vanPass);
       c.save(); c.translate(vx, 930);
       c.fillStyle = '#e8ecf4'; c.strokeStyle = INK; c.lineWidth = 10;
       c.beginPath(); c.roundRect(-280, -240, 560, 220, 22); c.fill(); c.stroke();
@@ -418,112 +541,164 @@ function act2_van(c, t) {
   }
 }
 
-// ============================================================================
-// ACT 3: 482->483, 3-DAY SURVEILLANCE & RAILWAY BRIDGE (7:04 - 11:05)
-// ============================================================================
 function act3_surveillance_bridge(c, t) {
-  const b = cutBeat(t, 3.2);
-  if (t < 450.0) {
+  if (t < 449.66) {
     streetBg(c, t, 600, 0.35);
-    const flip = ramp(t, 441, 444);
-    const kx = lerp(880, 1340, ramp(t, 434, 449));
-    const kw = t > 434 ? walkSide((kx - 880) * 1.4, 1, 210) : {};
-    Q.fig(c, 'kabirDark', kx, 835, 0.72, { exp: 'neutral', yaw: 0.9, bodyYaw: 0.85, ...kw });
-    floatNum(c, kx, 115, flip > 0.5 ? '483' : '482', t, { scale: 1.42, size: 104, col: '#ff3b4e', glow: '255,40,65', ga: 0.98, seed: 483 });
+    const handPhone = t >= 427.5 && t < 434.5;
+    const walkAway = ramp(t, 435.3, 449.5);
+    const kx = lerp(820, 1360, walkAway);
+    const kw = t >= 435.3 ? walkSide((kx - 820) * 1.4, 1, 210) : {};
+    Q.fig(c, 'kabirDark', kx, 835, 0.72, {
+      exp: handPhone ? talkExp('angry', t, 1) : 'neutral',
+      yaw: t >= 435.3 ? 0.9 : -0.55, bodyYaw: t >= 435.3 ? 0.85 : -0.4,
+      armL: handPhone ? { hand: [-180, -420], bend: 1, pose: 'grip' } : undefined, ...kw,
+    });
+    if (handPhone) drawPhone(c, kx - 135, 530, -0.2, 0.95);
+    floatNum(c, kx, 115, t >= 445.7 ? '483' : '482', t, { scale: 1.42, size: 104, col: '#ff3b4e', glow: '255,40,65', ga: 0.98, seed: 483 });
     Q.fig(c, 'hero', 480, 945, 0.76, { exp: 'shock', pack: 1, yaw: 0.7, bodyYaw: 0.5 });
-  } else if (t < 485.0) {
-    if (t < 465.0) {
-      Q.nightSky(c, t);
-      c.save(); c.translate(960, 480); c.scale(lerp(0.92, 1.02, b.u), lerp(0.92, 1.02, b.u));
-      Q.bed(c, t, { exp: 'worried', yaw: Math.sin(t) * 0.25, blink: blink(t % 3.5, [1.8]), press: 0 });
-      c.restore();
-      c.fillStyle = 'rgba(18,16,58,0.34)'; c.fillRect(0, 0, W, H);
-    } else {
-      const cm = cam(b.idx % 2 === 0
-        ? { x: 0, y: 1.15, z: lerp(0.75, 1.05, b.u), yaw: 0, pitch: 0.04, f: 1.24, ...hand(t, 0.6) }
-        : { x: 0.3, y: 1.18, z: lerp(1.1, 1.35, b.u), yaw: 0.14, pitch: 0.06, f: 1.42, ...hand(t, 0.6) }
-      );
-      S.corridor(c, cm, { farR: 350 });
-      place(c, cm, 'hero', { x: -0.5, z: 2.6 }, { exp: talkExp('worried', t, b.idx % 2 === 0), yaw: 0.65, bodyYaw: 0.5, pack: 1 }, { sun: 0.5 });
-      const XR = place(c, cm, 'rohan', { x: 0.55, z: 2.6 }, { exp: talkExp('shock', t, b.idx % 2 === 1), yaw: -0.65, bodyYaw: -0.5 }, { sun: 0.5 });
-      const pr = toScreen(XR, [0, -1040]);
-      floatNum(c, pr[0], pr[1], '3', t, { scale: XR.s * 1.55, size: 90, col: '#7dff9e', glow: '80,255,140', seed: 33 });
+  } else if (t < 465.34) {
+    Q.nightSky(c, t);
+    c.save(); c.translate(960, 480); c.scale(lerp(0.92, 1.0, ramp(t, 449.6, 465.3)), lerp(0.92, 1.0, ramp(t, 449.6, 465.3)));
+    Q.bed(c, t, { exp: 'worried', yaw: Math.sin(t) * 0.25, blink: blink(t % 3.5, [1.8]), press: 0 });
+    c.restore();
+    c.fillStyle = 'rgba(18,16,58,0.34)'; c.fillRect(0, 0, W, H);
+  } else if (t < 493.86) {
+    const cm = cam({ x: 0.05, y: 1.15, z: lerp(0.85, 1.25, ramp(t, 465.3, 493.8)), yaw: 0.03, pitch: 0.04, f: 1.28, ...hand(t, 0.6) });
+    S.corridor(c, cm, { farR: 350 });
+    place(c, cm, 'hero', { x: -0.5, z: 2.6 }, { exp: talkExp('worried', t, 1), yaw: 0.65, bodyYaw: 0.5, pack: 1 }, { sun: 0.5 });
+    const XR = place(c, cm, 'rohan', { x: 0.55, z: 2.6 }, { exp: t > 479 ? 'shock' : 'neutral', yaw: -0.65, bodyYaw: -0.5 }, { sun: 0.5 });
+    const pr = toScreen(XR, [0, -1040]);
+    floatNum(c, pr[0], pr[1], '3', t, { scale: XR.s * 1.55, size: 90, col: '#7dff9e', glow: '80,255,140', seed: 33 });
+  } else if (t < 505.54) {
+    streetBg(c, t, 200, 0);
+    c.strokeStyle = '#181826'; c.lineWidth = 10;
+    c.beginPath(); c.moveTo(-40, 180); c.quadraticCurveTo(640, 290, 1960, 160); c.stroke();
+    Q.fig(c, 'hero', 620, 960, 0.74, { exp: 'worried', yaw: 0.6, bodyYaw: 0.3 });
+    Q.fig(c, 'kabirDark', 1220, 930, 0.72, { exp: 'worried', yaw: -0.55, lookY: -0.85, bodyYaw: -0.4 });
+    floatNum(c, 1220, 130, '483', t, { scale: 1.38, size: 98, col: '#ff3b4e', glow: '255,40,65', seed: 483 });
+  } else if (t < 522.54) {
+    const cm = cam({ x: 0.35, y: 1.3, z: lerp(1.5, 2.2, ramp(t, 505.5, 522.5)), yaw: 0.1, pitch: 0.06, f: 1.36, ...hand(t, 0.5) });
+    Q.classroom(c, cm, t); Q.seats(c, cm, t, { r0: 2, r1: 3 });
+    const showDiary = t >= 514.1;
+    const XK = place(c, cm, 'kabirDark', { x: 1.15, z: 4.5 }, {
+      sit: 1, exp: 'worried', yaw: -0.35, lookY: 0.45, bob: Q.SIT.tall + 2 * Math.sin(t * 2),
+      armL: { hand: [-110, -390], pose: 'grip' },
+    }, { shade: 0.3 });
+    const pk = toScreen(XK, [0, -1150]);
+    floatNum(c, pk[0], pk[1], '483', t, { scale: XK.s * 1.95, size: 102, col: '#ff3b4e', glow: '255,40,65', seed: 483 });
+    if (showDiary) {
+      const dp = toScreen(XK, [-120, -380]);
+      drawDiary(c, dp[0], dp[1], -0.15, XK.s * 1.4);
     }
-  } else if (t < 593.0) {
-    const cm = cam(b.idx % 2 === 0
-      ? { x: lerp(-0.1, 0.25, b.u), y: 1.28, z: lerp(1.1, 1.55, b.u), yaw: 0.06, pitch: 0.05, f: 1.24, ...hand(t, 0.6) }
-      : { x: 0.65, y: 1.34, z: lerp(2.1, 2.55, b.u), yaw: 0.14, pitch: 0.08, f: 1.48, ...hand(t, 0.6) }
-    );
-    if (t < 535) {
-      Q.classroom(c, cm, t); Q.seats(c, cm, t, { r0: 2, r1: 3 });
-      const XK = place(c, cm, 'kabirDark', { x: 1.15, z: 4.5 }, { sit: 1, exp: 'worried', yaw: -0.35, bob: Q.SIT.tall + 2 * Math.sin(t * 2) }, { shade: 0.3 });
-      const pk = toScreen(XK, [0, -1150]);
-      floatNum(c, pk[0], pk[1], '483', t, { scale: XK.s * 1.95, size: 102, col: '#ff3b4e', glow: '255,40,65', seed: 483 });
-      place(c, cm, 'hero', { x: -0.8, z: 3.1 }, { sit: 1, exp: 'worried', yaw: 0.8, bob: Q.SIT.hero }, { sun: 0.4 });
-    } else {
-      S.corridor(c, cm, { farR: 350 });
-      c.fillStyle = 'rgba(20,18,52,0.22)'; c.fillRect(0, 0, W, H);
-      place(c, cm, 'rohan', { x: 0.52, z: 2.5 }, { exp: talkExp('scared', t, 1), yaw: -0.7, bodyYaw: -0.55 }, { shade: 0.2 });
-      place(c, cm, 'hero', { x: -0.52, z: 2.5 }, { exp: 'scared', yaw: 0.7, bodyYaw: 0.55, pack: 1 }, { shade: 0.2 });
-    }
+    place(c, cm, 'hero', { x: -0.8, z: 3.1 }, { sit: 1, exp: 'worried', yaw: 0.85, bob: Q.SIT.hero }, { sun: 0.4 });
+  } else if (t < 531.66) {
+    const cm = cam({ x: 0.35, y: 1.24, z: lerp(1.5, 1.95, ramp(t, 522.5, 531.6)), yaw: 0.1, pitch: 0.08, f: 1.5, ...hand(t, 0.5) });
+    S.corridor(c, cm, { farR: 350 });
+    const XK = place(c, cm, 'kabirDark', { x: 0.55, z: 2.9 }, { exp: 'angry', yaw: -0.35, armR: { hand: [120, -420], pose: 'flat' } }, { shade: 0.25 });
+    const hp = toScreen(XK, [120, -420]);
+    drawBandage(c, hp[0], hp[1], 0);
+    const bp = toScreen(XK, [-55, -830]);
+    c.fillStyle = 'rgba(70,85,180,0.55)'; c.beginPath(); c.ellipse(bp[0], bp[1], 24, 14, -0.2, 0, 7); c.fill();
+    const pk = toScreen(XK, [0, -1150]);
+    floatNum(c, pk[0], pk[1], '483', t, { scale: XK.s * 1.78, size: 96, col: '#ff3b4e', glow: '255,40,65', seed: 483 });
+  } else if (t < 567.62) {
+    const grab = t >= 550.6;
+    const cm = cam({ x: 0, y: 1.15, z: lerp(0.9, 1.35, ramp(t, 531.6, 567.6)), yaw: 0, pitch: 0.04, f: 1.35, ...hand(t, 0.7) });
+    S.corridor(c, cm, { farR: 350 });
+    c.fillStyle = 'rgba(20,18,52,0.28)'; c.fillRect(0, 0, W, H);
+    place(c, cm, 'rohan', { x: grab ? 0.36 : 0.52, z: 2.5 }, {
+      exp: talkExp('scared', t, 1), yaw: -0.7, bodyYaw: -0.55,
+      armL: grab ? { hand: [-210, -490], pose: 'grip' } : undefined,
+    }, { shade: 0.2 });
+    place(c, cm, 'hero', { x: -0.52, z: 2.5 }, { exp: 'scared', yaw: 0.7, bodyYaw: 0.55, pack: 1 }, { shade: 0.2 });
+  } else if (t < 593.21) {
+    Q.nightSky(c, t);
+    c.save(); c.translate(960, 480); c.scale(lerp(0.94, 1.04, ramp(t, 567.6, 593.2)), lerp(0.94, 1.04, ramp(t, 567.6, 593.2)));
+    Q.bed(c, t, { exp: 'angry', yaw: Math.sin(t * 2.2) * 0.45, blink: blink(t % 3.2, [1.5]), press: 0 });
+    c.restore();
+    c.fillStyle = 'rgba(18,16,58,0.34)'; c.fillRect(0, 0, W, H);
+  } else if (t < 618.75) {
+    const u = t - 593.21;
+    streetBg(c, t, 900 + u * 120, 0.55);
+    const hw = walkSide(u * 260, 1, 200, C.BODY.hero);
+    Q.fig(c, 'hero', 780, 955, 0.76, { exp: 'worried', pack: 1, yaw: 0.75, bodyYaw: 0.85, ...hw });
   } else {
-    const u = t - 593.0;
-    const zoom = b.idx === 1 ? lerp(1.06, 1.16, b.u) : lerp(1.0, 1.06, b.u);
-    bridgeBg(c, t, ramp(u, 0, 65) * 0.55, 0, zoom);
-    const bend = ramp(t, 650, 662);
-    Q.fig(c, 'hero', 880, 910, 0.74 * zoom, {
-      exp: t > 635 ? 'sad' : 'worried', pack: 1,
-      yaw: lerp(0.5, -0.35, ramp(u, 15, 45)), lean: bend * 0.35, bob: bend * 65,
-      armL: { hand: [lerp(-90, 165, bend), lerp(-250, -420, bend)], bend: 1, pose: 'flat' },
+    const u = t - 618.75;
+    const bend = ramp(t, 652.0, 661.0);
+    bridgeBg(c, t, lerp(0.25, 0.65, ramp(u, 0, 45)), 0, lerp(1.0, 1.08, ramp(u, 0, 45)));
+    Q.fig(c, 'hero', 880, 910, 0.74, {
+      exp: t > 642 ? 'sad' : 'worried', pack: 1,
+      yaw: lerp(0.45, -0.35, ramp(u, 12, 32)), lean: bend * 0.38, bob: bend * 68,
+      armL: { hand: [lerp(-90, 175, bend), lerp(-250, -430, bend)], bend: 1, pose: 'flat' },
     });
   }
 }
 
-// ============================================================================
-// ACT 4: LIVE WIRE RESCUE (484), BLACK DIARY & GARAGE WALL (11:05 - 15:36)
-// ============================================================================
 function act4_rescue_diary(c, t) {
-  const b = cutBeat(t, 3.0);
-  if (t < 755.0) {
-    const sparkOn = ramp(t, 666, 706), shove = ramp(t, 698, 706, 'out'), num484 = ramp(t, 738, 742);
-    const shake = t >= 705 && t < 712 ? Math.sin(t * 70) * 14 : 0;
+  if (t < 758.61) {
+    const sparkOn = ramp(t, 668.0, 714.5);
+    const shove = ramp(t, 706.9, 713.8, 'out');
+    const explode = t >= 714.0 && t < 720.0;
+    const shake = explode ? Math.sin(t * 72) * 16 : 0;
+    const limpAway = ramp(t, 753.0, 758.6);
     c.save(); c.translate(shake, shake * 0.6);
-    bridgeBg(c, t, 0.65, sparkOn, b.idx === 1 ? 1.1 : 1.0);
-    if (t >= 705 && t < 712) { c.fillStyle = `rgba(140,230,255,${0.75 * (1 - ramp(t, 706, 712))})`; c.fillRect(0, 0, W, H); }
-    const hx = lerp(880, 520, shove);
-    Q.fig(c, 'hero', hx, 920, 0.72, { exp: 'scared', pack: 1, yaw: 0.7, lean: shove > 0.2 ? -0.25 : 0 });
-    if (t >= 690) {
-      const kx = lerp(1550, 980, ramp(t, 690, 705, 'out'));
-      Q.fig(c, 'kabirDark', kx, 915, 0.74, { exp: 'angry', yaw: -0.65, bodyYaw: -0.5, armL: { hand: [-150, -490], pose: 'flat' } });
-      floatNum(c, kx, 125, num484 > 0.5 ? '484' : '483', t, { scale: 1.45, size: 106, col: '#ff3b4e', glow: '255,40,65', ga: 0.98, seed: 484 });
+    bridgeBg(c, t, 0.68, sparkOn, explode ? 1.12 : 1.0);
+    if (explode) { c.fillStyle = `rgba(140,230,255,${0.8 * (1 - ramp(t, 714.0, 720.0))})`; c.fillRect(0, 0, W, H); }
+    const hx = lerp(880, 480, shove);
+    Q.fig(c, 'hero', hx, lerp(915, 960, shove), 0.72, { exp: 'scared', pack: 1, yaw: 0.72, lean: shove > 0.2 ? -0.35 : 0 });
+    if (t >= 696.5) {
+      const kx = lerp(1620, 960, ramp(t, 696.5, 713.5, 'out')) + limpAway * 620;
+      const kw = t >= 753.0 ? walkSide(limpAway * 420, 1, 180) : {};
+      Q.fig(c, 'kabirDark', kx, 915, 0.74, {
+        exp: t >= 724 ? 'sad' : 'angry', yaw: t >= 753 ? 0.85 : -0.65, bodyYaw: t >= 753 ? 0.8 : -0.5,
+        armL: t >= 724 ? { hand: [-70, -520], pose: 'grip' } : { hand: [-155, -490], pose: 'flat' }, ...kw,
+      });
+      if (t >= 727.5 && t < 756.0) {
+        c.fillStyle = 'rgba(205,25,40,0.88)'; c.beginPath(); c.ellipse(kx - 45, 585, 22, 34, 0.2, 0, 7); c.fill();
+      }
+      floatNum(c, kx, 125, t >= 749.4 ? '484' : '483', t, { scale: 1.45, size: 106, col: '#ff3b4e', glow: '255,40,65', ga: 0.98, seed: 484 });
     }
     c.restore();
-  } else if (t < 890.0) {
-    if (t < 790) diaryPage(c, t, '14 AUGUST — 07:10 AM', 'Mussoorie Bus #2 Brake Fail (Seat 12)', 'Action: Hide his permission form', 'Result: He hates me, but he is SAFE.', (t - 755) / 35);
-    else if (t < 825) diaryPage(c, t, '09 OCTOBER — 02:40 PM', 'Locker #44 Heavy Ceiling Panel Fall', 'Action: Trip him 4 seconds early', 'Result: 3-day suspension. He survived.', (t - 790) / 35);
-    else if (t < 855) diaryPage(c, t, '19 NOVEMBER — 12:15 PM', 'Canteen Bottle — Severe Contamination', 'Action: Knock & smash bottle from hand', 'Result: Everyone calls me crazy. Alive.', (t - 825) / 30);
-    else diaryPage(c, t, 'TODAY — 05:40 PM', 'Old Railway Bridge — Snapped Live Wire', 'Missed bus. Running 4 km...', 'PLEASE DON\'T BE LATE!', (t - 855) / 35);
-  } else {
-    if (t < 912) {
-      streetBg(c, t, (t - 890) * 190, 1);
-      const hw = walkSide((t - 890) * 440, 1, 200, C.BODY.hero);
-      Q.fig(c, 'hero', 840, 950, 0.76, { exp: 'sad', tear: 1, pack: 1, yaw: 0.85, bodyYaw: 0.95, ...hw });
-    } else {
-      garageBg(c, t, { min: 5, zoom: lerp(1.0, 1.12, ramp(t, 912, 935)) });
-      Q.fig(c, 'hero', 420, 1020, 0.78, { exp: 'shock', tear: 1, yaw: 0.45, bodyYaw: 0.35, lookY: -0.5 });
+  } else if (t < 788.77) {
+    bridgeBg(c, t, 0.74, 0, lerp(1.0, 1.12, ramp(t, 758.6, 788.7)));
+    const pick = ramp(t, 772.0, 776.0);
+    Q.fig(c, 'hero', 780, 945, 0.76, { exp: 'shock', pack: 1, yaw: 0.4, lookY: 0.5, armL: { hand: [95, lerp(-220, -420, pick)], pose: 'grip' } });
+    drawDiary(c, lerp(960, 865, pick), lerp(915, 625, pick), lerp(0.35, -0.08, pick), lerp(1.0, 1.35, pick));
+  } else if (t < 811.89) {
+    diaryPage(c, t, '14 AUGUST — 07:10 AM', 'Mussoorie Bus #2 Brake Fail (Seat 12)', 'Action: Hide his permission form', 'Result: He hates me, but he is SAFE.', (t - 788.77) / 23.12);
+  } else if (t < 832.53) {
+    diaryPage(c, t, '09 OCTOBER — 02:40 PM', 'Locker #44 Heavy Ceiling Panel Fall', 'Action: Trip him 4 seconds early', 'Result: 3-day suspension. He survived.', (t - 811.89) / 20.64);
+  } else if (t < 853.77) {
+    diaryPage(c, t, '19 NOVEMBER — 12:15 PM', 'Canteen Bottle — Severe Contamination', 'Action: Knock & smash bottle from hand', 'Result: Everyone calls me crazy. Alive.', (t - 832.53) / 21.24, t > 850.5 ? 1 : 0);
+  } else if (t < 868.57) {
+    diaryPage(c, t, 'TODAY — 05:40 PM', 'Old Railway Bridge — Snapped Live Wire', 'Missed bus. Running 4 km...', 'PLEASE DON\'T BE LATE!', (t - 853.77) / 14.8, 1);
+  } else if (t < 892.77) {
+    bridgeBg(c, t, 0.78, 0, 1.05);
+    Q.fig(c, 'hero', 860, 980, 0.78, { exp: 'sad', tear: 1, pack: 1, lean: 0.2, yaw: 0.2 });
+    if (t >= 884.0) {
+      c.save(); c.translate(960, 420);
+      c.fillStyle = '#fbf2da'; c.strokeStyle = INK; c.lineWidth = 8;
+      c.beginPath(); c.roundRect(-340, -110, 680, 220, 14); c.fill(); c.stroke();
+      text(c, 'RAILWAY COLONY', 0, -28, 52, '#241840');
+      text(c, 'QUARTER NO. 18', 0, 44, 58, '#c81e32');
+      c.restore();
     }
+  } else if (t < 914.05) {
+    streetBg(c, t, (t - 892.77) * 210, 1);
+    const hw = walkSide((t - 892.77) * 480, 1, 200, C.BODY.hero);
+    Q.fig(c, 'hero', 840, 950, 0.76, { exp: 'sad', tear: 1, pack: 1, yaw: 0.85, bodyYaw: 0.95, ...hw });
+    drawDiary(c, 895, 620, 0.15, 0.9);
+  } else {
+    garageBg(c, t, { min: 5, door: 0.8, zoom: lerp(1.0, 1.16, ramp(t, 914.0, 935.8)) });
+    Q.fig(c, 'hero', 420, 1020, 0.78, { exp: 'shock', tear: 1, yaw: 0.45, bodyYaw: 0.35, lookY: -0.5 });
   }
 }
 
-// ============================================================================
-// ACT 5: PAPA REVEAL, CONFESSION, NOTE #485 & GOLDEN ENDING (15:36 - 22:03)
-// ============================================================================
 function act5_climax_ending(c, t) {
-  const b = cutBeat(t, 3.2);
-  if (t < 983.0) {
+  if (t < 984.08) {
     c.fillStyle = '#181424'; c.fillRect(0, 0, W, H);
     glow(c, 960, 540, 780, '255,165,90', 0.35);
-    const z = lerp(0.96, 1.14, (t - 935.8) / 47.2);
+    const z = lerp(0.96, 1.15, (t - 935.8) / 48.28);
     c.save(); c.translate(960, 540); c.scale(z, z);
     c.fillStyle = '#ede0be'; c.strokeStyle = INK; c.lineWidth = 10;
     c.beginPath(); c.roundRect(-520, -390, 1040, 780, 14); c.fill(); c.stroke();
@@ -535,51 +710,115 @@ function act5_climax_ending(c, t) {
     text(c, 'Brave father saved 6-year-old girl,', 0, 235, 42, '#2a2034');
     text(c, 'ran back into flames... never returned.', 0, 295, 42, '#b02436');
     c.restore();
-  } else if (t < 1110.5) {
-    const show485 = t >= 1068;
-    const z = b.idx === 1 ? lerp(1.06, 1.14, b.u) : lerp(1.0, 1.05, b.u);
-    const px = b.idx === 1 ? -110 : (b.idx === 2 ? 110 : 0);
-    garageBg(c, t, { min: 8, zoom: z, px });
-    c.save(); c.translate(W / 2 + px, H / 2); c.scale(z, z); c.translate(-W / 2, -H / 2);
-    Q.fig(c, 'kabirDark', 1240, 1015, 0.78, { exp: talkExp('sad', t, t < 1068), yaw: -0.55, bodyYaw: -0.45, tear: 0.6, bob: 2 * Math.sin(t * 2), armR: { hand: show485 ? [-140, -420] : [90, -280], bend: 1, pose: 'grip' } });
-    floatNum(c, 1240, 1015 - 1150 * 0.78, '484', t, { scale: 1.35, size: 98, col: '#ff3b4e', glow: '255,40,65', seed: 484 });
-    Q.fig(c, 'hero', 580, 1020, 0.78, { exp: show485 ? 'shock' : 'sad', tear: 1, yaw: 0.6, bodyYaw: 0.5, bob: 2 * Math.sin(t * 2.3) });
-    c.restore();
-    if (show485) {
+  } else if (t < 1069.80) {
+    const z = t >= 1008.8 ? lerp(1.0, 1.09, ramp(t, 1008.8, 1069.8)) : 1.0;
+    garageBg(c, t, { min: 8, door: 0.6, zoom: z });
+    Q.fig(c, 'kabirDark', 1240, 1015, 0.78, { exp: talkExp('sad', t, t >= 1012), yaw: -0.55, bodyYaw: -0.45, tear: 0.6, bob: 2 * Math.sin(t * 2) });
+    drawBandage(c, 1192, 650, 1);
+    floatNum(c, 1240, 125, '484', t, { scale: 1.35, size: 98, col: '#ff3b4e', glow: '255,40,65', seed: 484 });
+    Q.fig(c, 'hero', 580, 1020, 0.78, { exp: 'sad', tear: 1, yaw: 0.6, bodyYaw: 0.5, bob: 2 * Math.sin(t * 2.3) });
+    if (t >= 1023.0 && t < 1035.0) {
+      c.save(); c.globalAlpha = 0.88;
+      c.fillStyle = 'rgba(20,16,38,0.72)'; c.fillRect(620, 120, 680, 150);
+      text(c, 'EVERY MORNING — 6:00 AM', 960, 195, 48, '#ffd966');
+      c.restore();
+    }
+  } else if (t < 1094.80) {
+    garageBg(c, t, { min: 9, door: 0.6, zoom: 1.06 });
+    Q.fig(c, 'kabirDark', 1240, 1015, 0.78, { exp: 'sad', yaw: -0.55, bodyYaw: -0.45, armR: { hand: [-150, -430], bend: 1, pose: 'grip' } });
+    floatNum(c, 1240, 125, '484', t, { scale: 1.35, size: 98, col: '#ff3b4e', glow: '255,40,65', seed: 484 });
+    Q.fig(c, 'hero', 580, 1020, 0.78, { exp: 'shock', tear: 1, yaw: 0.6, bodyYaw: 0.5 });
+    if (t >= 1076.0) {
       c.save(); c.translate(960, 490); c.rotate(-0.04 + Math.sin(t * 2) * 0.01);
       c.fillStyle = '#ffe066'; c.strokeStyle = INK; c.lineWidth = 10;
       c.fillRect(-190, -170, 380, 340); c.strokeRect(-190, -170, 380, 340);
       text(c, '#485', 0, -65, 92, '#c81e32'); text(c, 'TONIGHT', 0, 28, 48, '#241838'); text(c, '8:15 PM', 0, 95, 62, '#241838');
       c.restore();
     }
-  } else if (t < 1189.7) {
-    garageBg(c, t, { min: 10 + ramp(t, 1110, 1189) * 2, zoom: lerp(1.0, 1.08, b.u) });
-    const lock = ramp(t, 1142, 1154);
-    Q.fig(c, 'hero', lerp(620, 920, lock), 1020, 0.80, { exp: talkExp('angry', t, t > 1154), yaw: 0.45, bodyYaw: 0.35, armL: { hand: [-140, -450], pose: 'flat' }, armR: { hand: [140, -450], pose: 'flat' } });
-    Q.fig(c, 'kabirDark', 1320, 1015, 0.78, { exp: 'shock', yaw: -0.65, bodyYaw: -0.5 });
-    floatNum(c, 1320, 1015 - 1150 * 0.78, '484', t, { scale: 1.35, size: 98, col: '#ff3b4e', glow: '255,40,65', seed: 484 });
-  } else if (t < 1276.8) {
-    const mins = lerp(12, 16, ramp(t, 1205, 1255, 'lin'));
-    const gold = ramp(t, 1260, 1274);
-    garageBg(c, t, { min: mins, zoom: lerp(1.0, 1.1, b.u) });
-    Q.fig(c, 'hero', 640, 1020, 0.78, { exp: gold > 0.3 ? 'soft' : 'worried', yaw: 0.55, bodyYaw: 0.45 });
-    Q.fig(c, 'kabirDark', 1240, 1015, 0.78, { exp: gold > 0.3 ? 'soft' : 'sad', yaw: -0.55, bodyYaw: -0.45 });
-    floatNum(c, 1240, 1015 - 1150 * 0.78, '484', t, { scale: 1.42, size: 102, col: Q.mix('#ff3b4e', '#ffd966', gold), glow: gold > 0.5 ? '255,215,90' : '255,40,65', ga: 0.98, seed: 484 });
-    if (t >= 1205 && t < 1258) text(c, `8:${String(Math.min(16, Math.floor(mins))).padStart(2, '0')} PM`, 960, 165, 86, '#fff6d6', { st: 12 });
+  } else if (t < 1110.47) {
+    c.fillStyle = '#1b1726'; c.fillRect(0, 0, W, H);
+    glow(c, 960, 520, 760, '255,220,150', 0.34);
+    c.fillStyle = '#4e4858'; c.fillRect(160, 240, 1600, 620); c.strokeStyle = INK; c.lineWidth = 10; c.strokeRect(160, 240, 1600, 620);
+    c.fillStyle = '#faf6ee'; c.beginPath(); c.roundRect(420, 360, 620, 360, 12); c.fill(); c.stroke();
+    text(c, 'FOR MY LITTLE SISTER', 730, 540, 44, '#241838');
+    c.fillStyle = '#2d5a8c'; c.beginPath(); c.roundRect(1120, 350, 320, 220, 10); c.fill(); c.stroke();
+    text(c, 'PASSBOOK', 1280, 465, 36, '#ffe57f');
+    c.fillStyle = '#e6c255'; c.beginPath(); c.arc(1210, 680, 34, 0, 7); c.fill(); c.stroke();
+    c.fillRect(1240, 668, 120, 22); c.strokeRect(1240, 668, 120, 22);
+  } else if (t < 1140.67) {
+    streetBg(c, t, 1400, 1);
+    const truckX = lerp(2350, 1080, ramp(t, 1122.0, 1137.0, 'out'));
+    Q.fig(c, 'hero', 620, 860, 0.72, { exp: 'scared', yaw: 0.6 });
+    Q.fig(c, 'kabirDark', 840, 865, 0.74, { exp: 'angry', yaw: -0.5, armL: { hand: [-150, -470], pose: 'flat' } });
+    c.save(); c.translate(truckX, 890);
+    glow(c, -260, -80, 360, '255,235,140', 0.85);
+    c.fillStyle = '#b8323e'; c.strokeStyle = INK; c.lineWidth = 10;
+    c.beginPath(); c.roundRect(-260, -320, 560, 300, 20); c.fill(); c.stroke();
+    c.fillStyle = '#8ecae6'; c.fillRect(-240, -290, 160, 120);
+    for (const wx of [-160, 180]) { c.fillStyle = '#1e1c28'; c.beginPath(); c.arc(wx, 0, 62, 0, 7); c.fill(); c.stroke(); }
+    c.restore();
+    c.fillStyle = 'rgba(20,15,45,0.28)'; c.fillRect(0, 0, W, H);
+  } else if (t < 1147.57) {
+    c.fillStyle = '#241e2c'; c.fillRect(0, 0, W, H);
+    glow(c, 960, 480, 640, '255,215,130', 0.35);
+    c.save(); c.translate(960, 460); Q.clock(c, 220, 8 + 10 / 60, 10, { rim: '#d93848', sec: (t * 6) % 60 }); c.restore();
+    text(c, '8:10 PM — 5 MINUTES LEFT', 960, 820, 64, '#ffe57f', { st: 10 });
+  } else if (t < 1189.74) {
+    const bolt = ramp(t, 1162.5, 1167.5, 'out');
+    garageBg(c, t, { min: 10 + ramp(t, 1147.5, 1189.7) * 2, door: lerp(0.7, 0.0, bolt) });
+    const hx = lerp(680, 420, ramp(t, 1158.0, 1165.0));
+    Q.fig(c, 'hero', hx, 1020, 0.80, {
+      exp: talkExp('angry', t, t >= 1176.0), yaw: 0.55, bodyYaw: 0.45,
+      armL: { hand: [-150, -460], pose: 'flat' }, armR: { hand: [150, -460], pose: 'flat' },
+    });
+    Q.fig(c, 'kabirDark', lerp(1280, 960, ramp(t, 1147.5, 1172.0)), 1015, 0.78, {
+      exp: talkExp('shock', t, t >= 1169.0 && t < 1176.0), yaw: -0.65, bodyYaw: -0.5,
+    });
+    floatNum(c, lerp(1280, 960, ramp(t, 1147.5, 1172.0)), 125, '484', t, { scale: 1.35, size: 98, col: '#ff3b4e', glow: '255,40,65', seed: 484 });
+  } else if (t < 1276.85) {
+    const sitFloor = ramp(t, 1200.0, 1205.0);
+    const mins = t < 1212 ? 11 : (t < 1216.9 ? 12 : (t < 1221.1 ? 13 : (t < 1225.5 ? 14 : (t < 1251.7 ? 15 : 16))));
+    const crashShake = (t >= 1235.5 && t < 1243.5) ? Math.sin(t * 60) * 10 : 0;
+    const gold = ramp(t, 1267.0, 1276.0);
+    c.save(); c.translate(crashShake, crashShake * 0.5);
+    garageBg(c, t, { min: mins, door: 0.0, zoom: lerp(1.0, 1.08, ramp(t, 1189.7, 1276.8)) });
+    Q.fig(c, 'hero', 520, 1020, 0.78, { exp: gold > 0.3 ? 'soft' : 'worried', yaw: 0.55, bodyYaw: 0.45 });
+    Q.fig(c, 'kabirDark', 1220, lerp(1015, 1105, sitFloor), 0.78, { exp: gold > 0.3 ? 'soft' : 'sad', yaw: -0.55, bodyYaw: -0.45 });
+    floatNum(c, 1220, 130, '484', t, {
+      scale: 1.44, size: 104,
+      col: Q.mix('#ff3b4e', '#ffd966', gold),
+      glow: gold > 0.5 ? '255,215,90' : '255,40,65', ga: 0.98, seed: 484,
+    });
+    if (t >= 1211.0 && t < 1255.0) {
+      text(c, `8:${String(mins).padStart(2, '0')} PM`, 960, 165, 92, mins === 15 ? '#ff5263' : '#fff6d6', { st: 12 });
+    }
+    if (t >= 1246.0 && t < 1252.0) {
+      c.fillStyle = Math.sin(t * 14) > 0 ? 'rgba(255,50,70,0.14)' : 'rgba(60,140,255,0.14)';
+      c.fillRect(0, 0, W, H);
+    }
+    c.restore();
   } else {
-    garageBg(c, t, { min: 16, zoom: lerp(1.0, 1.08, (t - 1276.8) / 46.2) });
-    const cross = ramp(t, 1304, 1314);
-    Q.fig(c, 'kabirDark', 1260, 1015, 0.78, { exp: talkExp('shock', t, t < 1296), tear: 1, yaw: -0.65, bodyYaw: -0.5, armL: { hand: [-210, -640], bend: 1, pose: 'point' } });
-    floatNum(c, 1260, 1015 - 1150 * 0.78, '484', t, { scale: 1.38, size: 100, col: '#ffd966', glow: '255,215,90', ga: 0.98, seed: 484 });
+    garageBg(c, t, { min: 16, door: 0.0, zoom: lerp(1.0, 1.08, (t - 1276.85) / 46.15) });
+    const point = t >= 1291.0;
+    const cross = ramp(t, 1313.0, 1318.5);
+    Q.fig(c, 'kabirDark', 1260, 1015, 0.78, {
+      exp: talkExp('shock', t, t >= 1295.0 && t < 1303.3), tear: t >= 1288.0 ? 1 : 0, yaw: -0.65, bodyYaw: -0.5,
+      armL: point ? { hand: [-220, -650], bend: 1, pose: 'point' } : undefined,
+    });
+    floatNum(c, 1260, 130, '484', t, { scale: 1.38, size: 100, col: '#ffd966', glow: '255,215,90', ga: 0.98, seed: 484 });
     Q.fig(c, 'hero', 620, 1020, 0.80, { exp: 'smile', blush: 0.65, yaw: 0.55, bodyYaw: 0.45 });
-    floatNum(c, 620, 270, '1', t, { pop: ramp(t, 1280, 1286), scale: 1.55, size: 114, col: '#ffe57f', glow: '255,220,100', ga: 1.0, seed: 1 });
-    if (cross > 0.05) {
+    if (t >= 1296.5) {
+      floatNum(c, 620, 270, '1', t, { pop: ramp(t, 1296.5, 1299.2), scale: 1.58, size: 116, col: '#ffe57f', glow: '255,220,100', ga: 1.0, seed: 1 });
+    }
+    if (t >= 1309.0) {
       c.save(); c.translate(960, 490);
       c.fillStyle = '#ffe066'; c.strokeStyle = INK; c.lineWidth = 10;
       c.fillRect(-170, -145, 340, 290); c.strokeRect(-170, -145, 340, 290);
       text(c, '#485', 0, -20, 92, '#241838');
-      c.strokeStyle = '#d92438'; c.lineWidth = 18; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(-130, 55); c.lineTo(lerp(-130, 130, cross), lerp(55, -85, cross)); c.stroke();
+      if (cross > 0.02) {
+        c.strokeStyle = '#d92438'; c.lineWidth = 18; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(-130, 55); c.lineTo(lerp(-130, 130, cross), lerp(55, -85, cross)); c.stroke();
+      }
       c.restore();
     }
     F.motes(c, t, 34, '255,232,145', 0.85);
@@ -589,7 +828,7 @@ function act5_climax_ending(c, t) {
 const SHOTS = [
   [0.00, act1_opening],
   [216.13, act2_van],
-  [424.50, act3_surveillance_bridge],
+  [424.48, act3_surveillance_bridge],
   [665.29, act4_rescue_diary],
   [935.80, act5_climax_ending, { bloom: 0.14 }],
 ];
