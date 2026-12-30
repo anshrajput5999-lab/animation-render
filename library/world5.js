@@ -1,33 +1,3 @@
-// world5.js - self-contained library bundle for Floating Number 482
-const E = '../engine/', K = require(E + 'core'), { W, H, INK, clamp, lerp, ease, ramp, kf, kick, hash, noise, mix, rgba, poly, seg, clip3, trace, vgrad, layer, blurInto } = K;
-const C = require(E + 'character'), S = require(E + 'sets'), F = require(E + 'fx');
-const { CAST, place, xform, toScreen, figure, blink, blend } = C;
-const TAU = Math.PI * 2, PI = Math.PI, ol = F.ol;
-
-CAST.maa = { body: 'tall', top: 'kurta', col: '#d8487a', dk: '#a92c5c', lt: '#f283a8', pants: '#f0c465', pantsD: '#c9973c', shoe: '#c98a4a', stripe: '#8a5a2c', hair: 'bun', hairC: '#231626', hairL: '#5a3a55',
-  deco(c, o) { if (!o.back) { const g = c.createLinearGradient(-120, o.y0, 120, o.y1); g.addColorStop(0, '#ffd98a'); g.addColorStop(1, '#efab3f'); c.beginPath(); c.moveTo(-o.a * 1.2, o.y0 - 10); c.quadraticCurveTo(-o.a * .1 + o.cx, o.y0 + 130, o.b * 1.2, o.y1 - 70); c.lineTo(o.b * 1.2, o.y1 + 20); c.quadraticCurveTo(-o.a * .5 + o.cx, o.y0 + 220, -o.a * 1.3, o.y0 + 80); c.closePath(); c.fillStyle = g; c.fill(); ol(c, o.ink * .85); } },
-  face(c, o) { const q = o.sp(0, .13); if (q[2] > .1) { c.fillStyle = '#d0213f'; c.beginPath(); c.arc(q[0], q[1], o.r * .052, 0, 7); c.fill(); } } };
-CAST.papa = { body: 'tall', top: 'shirt', col: '#7fb4d8', dk: '#5a8fb6', lt: '#b5dcf2', pants: '#5b5468', pantsD: '#423c4e', shoe: '#7a5236', hair: 'short', hairC: '#3a3340', hairL: '#8b8494', glasses: true,
-  face(c, o) { const q = o.sp(0, -.545); if (q[2] < .1) return; const k = clamp(Math.cos(o.yaw), .3, 1), r = o.r; c.fillStyle = '#3a3340'; c.beginPath(); c.moveTo(q[0], q[1] - r * .045); c.quadraticCurveTo(q[0] + r * .2 * k, q[1] - r * .1, q[0] + r * .31 * k, q[1] + r * .075); c.quadraticCurveTo(q[0] - r * .31 * k, q[1] + r * .075, q[0], q[1] - r * .045); c.fill(); } };
-CAST.uncle = { body: 'tall', top: 'sweater', col: '#f7f4ee', dk: '#cfc7ba', lt: '#ffffff', pants: '#6f8f7a', pantsD: '#567261', shoe: '#6a4a36', hair: 'bald', hairC: '#4a4350', hairL: '#8b8494', face: CAST.papa.face };
-CAST.bhaiya = { body: 'tall', top: 'shirt', col: '#f29a4a', dk: '#c9702a', lt: '#ffc182', pants: '#5f6478', pantsD: '#474b5e', shoe: '#6a4a36', hair: 'curly', hairC: '#231a26', hairL: '#574558', face: CAST.papa.face };
-CAST.sir = { body: 'tall', top: 'shirt', col: '#e7d7b6', dk: '#bfa67c', lt: '#f7ecd4', pants: '#6b5847', pantsD: '#4f4034', shoe: '#5a3a28', hair: 'bald', hairC: '#9b95a4', hairL: '#d5d0dc', glasses: true, face: CAST.papa.face };
-CAST.guard = { body: 'tall', top: 'shirt', col: '#5a74a8', dk: '#3f5684', lt: '#8aa4d6', pants: '#2c3352', pantsD: '#1f2540', shoe: '#2a2030', hair: 'short', hairC: '#2a2030', hairL: '#574a63', face: CAST.papa.face };
-CAST.tinni = { body: 'kid', top: 'sweater', col: '#ff9cc0', dk: '#e0709c', lt: '#ffc8dc', pants: '#fff3f7', pantsD: '#e5d3e4', shoe: '#ffffff', stripe: '#ff4f8b', hair: 'pig', hairC: '#3a2030', hairL: '#7a4a5a' };
-
-const SIT = { hero: -20, kid: 70, tall: 125 };
-const fig = (c, who, x, y, s, P) => { c.save(); c.translate(x, y); c.scale(s, s); figure(c, who, P, s); c.restore(); };
-function glow(c, x, y, r, col, a) { const g = c.createRadialGradient(x, y, 0, x, y, Math.max(1, r)); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
-function text(c, s, x, y, size, col = INK, o = {}) { c.save(); c.font = `${o.w || 800} ${size}px sans-serif`; c.textAlign = o.al || 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; if (o.st) { c.strokeStyle = o.sc || INK; c.lineWidth = o.st; c.strokeText(s, x, y); } c.fillStyle = col; c.fillText(s, x, y); c.restore(); }
-function clock(c, r, h, m, o = {}) { c.lineCap = 'round'; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = o.rim || '#c8463f'; c.fill(); ol(c, r * .06); c.beginPath(); c.arc(0, 0, r * .84, 0, 7); c.fillStyle = '#fff'; c.fill(); ol(c, r * .04); const hn = (a, l, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.sin(a) * l, -Math.cos(a) * l); c.stroke(); }; hn(h / 12 * TAU, r * .42, r * .08, INK); hn(m / 60 * TAU, r * .64, r * .05, '#4a2a8c'); }
-function bulb(c, x, y, s, on) { if (on > 0) glow(c, x, y, 250 * s, '255,230,120', .7 * on); c.save(); c.translate(x, y); c.scale(s, s); c.beginPath(); c.arc(0, -18, 56, 0, 7); c.fillStyle = mix('#d9e4f4', '#ffe15a', on); c.fill(); ol(c, 8); c.restore(); }
-function nightSky(c, t, a = '#0b0a34', b = '#2a2468') { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, 0, W, H); }
-function bed(c, t, o = {}) { c.save(); c.beginPath(); c.roundRect(-470, -330, 940, 1500, 40); c.fillStyle = '#7a4a3a'; c.fill(); ol(c, 13); c.beginPath(); c.roundRect(-430, -270, 860, 1500, 34); c.fillStyle = '#e9e4f6'; c.fill(); ol(c, 11); c.save(); c.translate(0, 840); c.scale(1.24, 1.24); figure(c, o.who || 'hero', { exp: o.exp || 'worried', yaw: o.yaw || 0, blink: o.blink ?? 1 }, 1.24); c.restore(); c.beginPath(); c.rect(-460, 420, 920, 880); c.fillStyle = '#4a64c4'; c.fill(); ol(c, 12); c.restore(); }
-function paper(c, x, y, w, h, ink, t) { c.save(); c.translate(x, y); c.fillStyle = '#f7efe0'; c.fillRect(-w / 2, -h / 2, w, h); ol(c, ink); c.restore(); }
-function kitchen(c, cm, t) { c.fillStyle = '#f5dfb2'; c.fillRect(0, 0, W, H); poly(c, cm, [[-3.3, 0, 4.7], [-3.3, 3.0, 4.7], [3.3, 3.0, 4.7], [3.3, 0, 4.7]], '#fbe3ae'); poly(c, cm, [[-1.0, .9, 4.68], [-1.0, 1.55, 4.68], [3.3, 1.55, 4.68], [3.3, .9, 4.68]], '#bfe3da'); poly(c, cm, [[-1.0, 0, 4.05], [-1.0, .9, 4.05], [3.3, .9, 4.05], [3.3, 0, 4.05]], '#e09a5e', INK, 2); }
-function classroom(c, cm, t) { c.fillStyle = '#e6d2bb'; c.fillRect(0, 0, W, H); poly(c, cm, [[-4, 0, 11.6], [-4, 3.7, 11.6], [4, 3.7, 11.6], [4, 0, 11.6]], '#efdab6'); poly(c, cm, [[-2.6, 1.0, 11.55], [-2.6, 2.75, 11.55], [2.6, 2.75, 11.55], [2.6, 1.0, 11.55]], '#29584c', '#a9713f', 6); }
-function canteen(c, cm, t) { c.fillStyle = '#ffe3b0'; c.fillRect(0, 0, W, H); poly(c, cm, [[-3.2, 0, 2.6], [-3.2, 3.0, 2.6], [3.2, 3.0, 2.6], [3.2, 0, 2.6]], '#349992'); }
-function bus(c, cm, t) { c.fillStyle = '#f8d262'; c.fillRect(0, 0, W, H); poly(c, cm, [[-1.3, 1.0, -4], [-1.3, 1.75, -4], [-1.3, 1.75, 2.5], [-1.3, 1.0, 2.5]], '#a9dcf0', INK, 3); poly(c, cm, [[1.3, 1.0, -4], [1.3, 1.75, -4], [1.3, 1.75, 2.5], [1.3, 1.0, 2.5]], '#a9dcf0', INK, 3); }
-function busSide(c, x, y, s, t, heads) { c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = '#f8c436'; c.strokeStyle = INK; c.lineWidth = 12; c.beginPath(); c.roundRect(-640, -440, 1300, 440, 40); c.fill(); c.stroke(); for (let i = 0; i < 6; i++) { c.fillStyle = '#9fd3e8'; c.fillRect(-580 + i * 175, -390, 145, 165); c.strokeRect(-580 + i * 175, -390, 145, 165); } for (const wx of [-380, 410]) { c.fillStyle = '#2c2840'; c.beginPath(); c.arc(wx, 10, 82, 0, 7); c.fill(); c.stroke(); } c.restore(); }
-
-module.exports = { ...K, CAST, C, S, F, TAU, SIT, fig, glow, text, clock, bulb, nightSky, bed, paper, kitchen, classroom, canteen, bus, busSide };
+// world5.js - full Sristi AI world chain (world1 -> world2 -> world3 -> world4 -> world5)
+const Q = require('./world4.js');
+module.exports = { ...Q };
